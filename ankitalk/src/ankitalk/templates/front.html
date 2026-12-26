@@ -1,0 +1,22 @@
+<!-- Card design based on "MuseのクラウドVMでAnkiを自動化し、毎朝自分専用の英語フラッシュカードを作る" by sysys: https://zenn.dev/sysys/articles/2f80749515cf21 -->
+<div class="wrap">
+  <div class="kicker">Vocabulary</div>
+  <div class="target-box" id="target-box" style="display:none">
+    <span class="target-text" id="target-text"></span>
+    {{#見出し音声}}<span class="audio-inline">{{見出し音声}}</span>{{/見出し音声}}
+  </div>
+  {{#Visual}}<div class="visual-top">{{Visual}}</div>{{/Visual}}
+  <div class="sentence">{{センテンス}}</div>
+  {{#音声}}<div class="audio">{{音声}}</div>{{/音声}}
+</div>
+<script>
+(function () {
+  var m = document.querySelector(".sentence mark");
+  var box = document.getElementById("target-box");
+  var t = document.getElementById("target-text");
+  if (m && box && t && m.textContent.trim()) {
+    t.textContent = m.textContent;
+    box.style.display = "block";
+  }
+})();
+</script>

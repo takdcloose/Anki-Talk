@@ -1,0 +1,38 @@
+/**
+ * API for the daily job and the reservation script on the Muse VM.
+ * Cloudflare Access sits in front of this Worker and admits only one service
+ * token. The Worker checks the Access JWT again before doing anything.
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "anki-talk-batch-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-16",
+	// global_fetch_strictly_public: outbound requests only go to the public internet.
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"observability": {
+		"enabled": true,
+	},
+	// One public URL only: the workers.dev address. No per-version preview URLs.
+	"workers_dev": true,
+	"preview_urls": false,
+	// Same database as the MCP server. The "...NOT-SET" placeholder is replaced by
+	// `npm run deploy` with the value in deploy.config.json.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "anki-talk",
+			"database_id": "D1-DATABASE-ID-NOT-SET",
+			"migrations_dir": "../shared/migrations",
+		},
+	],
+	// Secrets, set with `npx wrangler secret put <NAME>`: ACCESS_TEAM_DOMAIN,
+	// ACCESS_AUD, ALLOWED_SERVICE_TOKEN_CLIENT_ID. Until all three are set,
+	// every request is refused. Their types are declared in src/secrets.d.ts.
+	// Local development listens on loopback only.
+	"dev": {
+		"ip": "127.0.0.1",
+		"port": 8789,
+	},
+}

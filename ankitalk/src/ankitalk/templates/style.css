@@ -1,0 +1,134 @@
+/* Card design based on "MuseのクラウドVMでAnkiを自動化し、毎朝自分専用の英語フラッシュカードを作る" by sysys: https://zenn.dev/sysys/articles/2f80749515cf21
+   One focus per side, sizes for priority, one highlight colour. */
+.card {
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Roboto, Arial, sans-serif;
+  font-size: 20px;
+  line-height: 1.6;
+  text-align: left;
+}
+.nightMode.card, .night_mode.card {
+  background: #1c1c1e;
+  color: #f2f2f7;
+}
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 12px 28px;
+}
+.kicker {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8e8e93;
+  margin-bottom: 8px;
+}
+.target-box {
+  margin: 4px 0 16px;
+}
+.target-text {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.45;
+  background: #ffec99;
+  color: #1a1a1a;
+  border-radius: 6px;
+  padding: 2px 0.22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+mark {
+  background: #ffec99;
+  border-radius: 4px;
+  color: #1a1a1a;
+  padding: 0 0.18em;
+}
+.nightMode mark, .night_mode mark,
+.nightMode .target-text, .night_mode .target-text {
+  background: #ffd60a;
+  color: #1a1a1a;
+}
+.visual-top img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+  margin-bottom: 16px;
+}
+.sentence {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.sentence-back mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  padding: 0;
+}
+.sentence-back {
+  color: #3a3a3c;
+}
+.nightMode .sentence-back, .night_mode .sentence-back {
+  color: #d1d1d6;
+}
+.audio, .audio-inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+.jp-meaning {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.meta-row {
+  font-size: 14px;
+  color: #8e8e93;
+  margin-bottom: 16px;
+}
+/* On the back, the pronunciation belongs to the heading right above it. */
+.target-box + .meta-row {
+  margin-top: -10px;
+}
+.meta-row:empty {
+  display: none;
+}
+.pron { font-size: 14px; }
+.pos { font-size: 13px; }
+.dot { margin: 0 0.4em; }
+.synonyms-row {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e5ea;
+}
+.nightMode .synonyms-row, .night_mode .synonyms-row {
+  border-top-color: #3a3a3c;
+}
+.synonyms-row .label {
+  display: block;
+}
+.synonyms {
+  font-size: 16px;
+}
+details.more {
+  margin-top: 16px;
+  font-size: 16px;
+}
+details.more summary {
+  color: #8e8e93;
+  font-size: 14px;
+  cursor: pointer;
+}
+.section { margin-top: 12px; }
+.label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8e8e93;
+  margin-bottom: 2px;
+}
+.support-text.sub {
+  color: #8e8e93;
+  font-size: 14px;
+}

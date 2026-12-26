@@ -1,0 +1,41 @@
+/**
+ * OAuth authorization server for anki-talk. Signs the owner in with Google
+ * and issues access tokens that only the MCP server accepts.
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "anki-talk-auth-server",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-16",
+	// global_fetch_strictly_public is required for Client ID Metadata Documents:
+	// the server fetches URLs that clients supply.
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"observability": {
+		"enabled": true,
+	},
+	// One public URL only: the workers.dev address. No per-version preview URLs.
+	"workers_dev": true,
+	"preview_urls": false,
+	// Grants and tokens. Wrangler creates the namespace on the first deploy.
+	"kv_namespaces": [{ "binding": "OAUTH_KV" }],
+	"vars": {
+		// The "...NOT-SET" placeholders are replaced by `npm run deploy`
+		// with the values in deploy.config.json. Do not write your own values here.
+		// MCP_SERVER_URL must be exactly the URL that Claude connects to.
+		"ISSUER": "https://anki-talk-auth-server.SUBDOMAIN-NOT-SET.workers.dev",
+		"MCP_SERVER_URL": "https://anki-talk-mcp-server.SUBDOMAIN-NOT-SET.workers.dev/mcp",
+		// Hosts that may receive authorization codes. Loopback hosts are always allowed.
+		"ALLOWED_REDIRECT_HOSTS": "claude.ai,claude.com",
+	},
+	// Secrets, set with `npx wrangler secret put <NAME>` after the first deploy:
+	// GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ALLOWED_EMAIL. Never write the values in a file.
+	// They are not listed under "secrets.required", because wrangler then refuses the
+	// first deploy. Until all three are set, /authorize answers 503 and nobody can sign in.
+	// Their types are declared in src/secrets.d.ts.
+	// Local development listens on loopback only.
+	"dev": {
+		"ip": "127.0.0.1",
+		"port": 8787,
+	},
+}

@@ -1,0 +1,49 @@
+# Your own deployment values, and the Wrangler files generated from them (npm run deploy)
+deploy.config.json
+wrangler.deploy.jsonc
+
+# Secrets and local environment
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Node.js and Wrangler
+node_modules/
+.wrangler/
+dist/
+coverage/
+worker-configuration.d.ts
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+
+# Anki collections, profiles, media and backups (personal data and sync keys)
+*.anki2
+*.anki2-wal
+*.anki2-shm
+*.anki21
+*.anki21b
+*.colpkg
+*.apkg
+prefs21.db
+collection.media/
+collection.media.db*
+media.db*
+backups/
+ankitalk-data/
+
+# OS and editor files
+.DS_Store
+*.log

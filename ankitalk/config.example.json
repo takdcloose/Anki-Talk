@@ -1,0 +1,11 @@
+{
+  "collection": "data/collection.anki2",
+  "backup_dir": "data/backups",
+  "ankiweb_key_file": "secrets/ankiweb.json",
+  "access_token_file": "secrets/access-token.json",
+  "api_url": "https://anki-talk-batch-api.SUBDOMAIN-NOT-SET.workers.dev",
+  "new_card_deck": "anki-talk",
+  "conversation_decks": null,
+  "expression_fields": {},
+  "tts_command": ["/opt/hatch/bin/tts", "speak", "--language", "en"]
+}

@@ -1,0 +1,28 @@
+[project]
+name = "ankitalk"
+version = "0.1.0"
+description = "Turns reserved English expressions into Anki cards and syncs them with AnkiWeb (runs on the Muse VM)."
+requires-python = ">=3.12"
+license = "MIT"
+# The same version as on the Muse VM. Change both together.
+dependencies = ["anki==26.11"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+ankitalk = "ankitalk.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ankitalk = ["templates/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

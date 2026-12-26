@@ -1,0 +1,62 @@
+<!-- Card design based on "MuseのクラウドVMでAnkiを自動化し、毎朝自分専用の英語フラッシュカードを作る" by sysys: https://zenn.dev/sysys/articles/2f80749515cf21 -->
+<div class="wrap">
+  <div class="target-box" id="target-box" style="display:none">
+    <span class="target-text" id="target-text"></span>
+    {{#見出し音声}}<span class="audio-inline">{{見出し音声}}</span>{{/見出し音声}}
+  </div>
+
+  <div class="meta-row">
+    {{#発音}}<span class="pron">{{発音}}</span>{{/発音}}
+    {{#品詞}}{{#発音}}<span class="dot">·</span>{{/発音}}<span class="pos">{{品詞}}</span>{{/品詞}}
+  </div>
+
+  {{#説明（日本語）}}
+  <div class="jp-meaning">{{説明（日本語）}}</div>
+  {{/説明（日本語）}}
+
+  <div class="sentence sentence-back">
+    {{センテンス}}
+    {{#音声}}<span class="audio-inline">{{音声}}</span>{{/音声}}
+  </div>
+
+  {{#同義語}}
+  <div class="synonyms-row">
+    <span class="label">Synonyms</span>
+    <div class="synonyms">{{同義語}}</div>
+  </div>
+  {{/同義語}}
+
+  <details class="more">
+    <summary>詳細を表示</summary>
+    {{#説明（英語）}}
+    <div class="section">
+      <div class="label">Meaning</div>
+      <div class="meaning">{{説明（英語）}}</div>
+    </div>
+    {{/説明（英語）}}
+    {{#和訳}}
+    <div class="section">
+      <div class="label">例文の和訳</div>
+      <div class="support-text">{{和訳}}</div>
+    </div>
+    {{/和訳}}
+    {{#語の分解}}
+    <div class="section">
+      <div class="label">Word parts</div>
+      <div class="support-text">{{語の分解}}</div>
+      {{#パーツの意味}}<div class="support-text sub">{{パーツの意味}}</div>{{/パーツの意味}}
+    </div>
+    {{/語の分解}}
+  </details>
+</div>
+<script>
+(function () {
+  var m = document.querySelector(".sentence mark");
+  var box = document.getElementById("target-box");
+  var t = document.getElementById("target-text");
+  if (m && box && t && m.textContent.trim()) {
+    t.textContent = m.textContent;
+    box.style.display = "block";
+  }
+})();
+</script>

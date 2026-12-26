@@ -1,0 +1,14 @@
+# Local development only. Copy to .dev.vars (ignored by git) and fill in.
+# Deployed Workers get these with `npx wrangler secret put <NAME>` instead.
+
+# Local URLs replace the ones in wrangler.jsonc.
+ISSUER=http://localhost:8787
+MCP_SERVER_URL=http://localhost:8788/mcp
+
+# OAuth client from Google Cloud Console. For local sign-in, register
+# http://localhost:8787/callback as an authorized redirect URI.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# The one Google account that may sign in.
+ALLOWED_EMAIL=
