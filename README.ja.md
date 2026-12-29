@@ -5,12 +5,12 @@
 Claude の音声モードで英会話を練習し、その内容を Anki のデッキとつなげます。すべて無料プランで動きます。
 
 - **話す:** 会話の最初に、Claude が Anki のコレクションから表現を読み込み、会話の中で使います。あなたの発言が手持ちの表現で言い換えられるときは、Claude が教えてくれます ("You could also say that with ...")。
+- **覚える:** 会話中に「覚えて」(remember that) と言うと、その表現が予約されます。スマホの Muse のチャットからも予約できます。
 
 <p align="center">
   <img src="docs/images/claude.png" alt="Anki の表現を使った Claude との音声会話" width="260">
 </p>
 
-- **覚える:** 会話中に「覚えて」(remember that) と言うと、その表現が予約されます。スマホの Muse のチャットからも予約できます。
 - **復習する:** 翌朝までに、イラスト・例文・音声 2 つ (表現と例文)・同義語の入ったカードが AnkiDroid に届きます。
 
 <p align="center">

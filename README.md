@@ -5,12 +5,12 @@ English | [日本語](README.ja.md)
 Practice English conversation in Claude's voice mode, connected to your Anki deck. Everything runs on free plans.
 
 - **Talk:** At the start of a conversation, Claude loads expressions from your Anki collection and uses them as you talk. When something you say could be said with one of your expressions, Claude tells you ("You could also say that with ...").
+- **Save:** Say "remember that" during the conversation, and the expression is reserved. You can also reserve from a Muse chat on your phone.
 
 <p align="center">
   <img src="docs/images/claude.png" alt="A Claude voice conversation that uses an expression from Anki" width="260">
 </p>
 
-- **Save:** Say "remember that" during the conversation, and the expression is reserved. You can also reserve from a Muse chat on your phone.
 - **Review:** By the next morning, AnkiDroid has a card with an illustration, an example sentence, two audio clips (the expression and the sentence) and synonyms.
 
 <p align="center">
