@@ -9,6 +9,19 @@ Claude の音声モードで英会話を練習し、その内容を Anki のデ�
 - **復習する:** 翌朝までに、イラスト・例文・音声 2 つ (表現と例文)・同義語の入ったカードが AnkiDroid に届きます。
 - **また話す:** 新しいカードは単語一覧に加わり、次の会話で使われます。
 
+<table>
+  <tr>
+    <th>Claude の音声モード</th>
+    <th>Anki カード (表)</th>
+    <th>Anki カード (裏)</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/claude.png" alt="Anki の表現を使った Claude との音声会話" width="260"></td>
+    <td><img src="docs/images/card-front.png" alt="anki-talk のカードの表: 表現、イラスト、例文、音声" width="260"></td>
+    <td><img src="docs/images/card-back.png" alt="anki-talk のカードの裏: 発音、日本語の意味、例文、同義語" width="260"></td>
+  </tr>
+</table>
+
 ```mermaid
 flowchart LR
     A[Claude と話す] -->|覚えて| B[予約]
@@ -156,4 +169,4 @@ VM は AnkiWeb にカードを足すだけなので、残すのは AnkiWeb (Anki
 - カードのデザイン (`ankitalk/src/ankitalk/templates/`) は、sysys さんの「[MuseのクラウドVMでAnkiを自動化し、毎朝自分専用の英語フラッシュカードを作る](https://zenn.dev/sysys/articles/2f80749515cf21)」のテンプレートをもとにしています。
 - ankitalk は Python の [anki](https://pypi.org/project/anki/) ライブラリ (AGPL-3.0) を使っています。Worker は [@cloudflare/workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider)、[agents](https://www.npmjs.com/package/agents)、[@modelcontextprotocol/server](https://www.npmjs.com/package/@modelcontextprotocol/server)、[jose](https://github.com/panva/jose) を使っています。それぞれのライセンスに従います。
 
-詳しい解説は [ブログ](https://<your-blog-url>) にあります。
+詳しい解説は [ブログ](https://takloose.com/posts/anki-talk) にあります。

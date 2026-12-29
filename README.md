@@ -5,9 +5,17 @@ English | [日本語](README.ja.md)
 Practice English conversation in Claude's voice mode, connected to your Anki deck. Everything runs on free plans.
 
 - **Talk:** At the start of a conversation, Claude loads expressions from your Anki collection and uses them as you talk. When something you say could be said with one of your expressions, Claude tells you ("You could also say that with ...").
+
+<img src="docs/images/claude.png" alt="A Claude voice conversation that uses an expression from Anki" width="260">
+
 - **Save:** Say "remember that" during the conversation, and the expression is reserved. You can also reserve from a Muse chat on your phone.
 - **Review:** By the next morning, AnkiDroid has a card with an illustration, an example sentence, two audio clips (the expression and the sentence) and synonyms.
+
+<img src="docs/images/card-front.png" alt="The front of an anki-talk card: the expression, the illustration, the example sentence and the audio" width="260">
+<img src="docs/images/card-back.png" alt="The back of an anki-talk card: the pronunciation, the meaning in Japanese, the example sentence and the synonyms" width="260">
+
 - **Talk again:** New cards join your vocabulary and show up in the next conversation.
+
 
 ```mermaid
 flowchart LR
@@ -156,4 +164,4 @@ The VM only adds cards to AnkiWeb, so the side to keep is AnkiWeb (AnkiDroid).
 - The card design (`ankitalk/src/ankitalk/templates/`) is based on the template in "[MuseのクラウドVMでAnkiを自動化し、毎朝自分専用の英語フラッシュカードを作る](https://zenn.dev/sysys/articles/2f80749515cf21)" by sysys.
 - ankitalk uses the Python [anki](https://pypi.org/project/anki/) library (AGPL-3.0). The Workers use [@cloudflare/workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider), [agents](https://www.npmjs.com/package/agents), [@modelcontextprotocol/server](https://www.npmjs.com/package/@modelcontextprotocol/server) and [jose](https://github.com/panva/jose). Each comes with its own license.
 
-A detailed walkthrough (in Japanese) is on [my blog](https://<your-blog-url>).
+A detailed walkthrough (in Japanese) is on [my blog](https://takloose.com/posts/anki-talk).
