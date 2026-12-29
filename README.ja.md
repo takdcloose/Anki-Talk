@@ -5,22 +5,20 @@
 Claude の音声モードで英会話を練習し、その内容を Anki のデッキとつなげます。すべて無料プランで動きます。
 
 - **話す:** 会話の最初に、Claude が Anki のコレクションから表現を読み込み、会話の中で使います。あなたの発言が手持ちの表現で言い換えられるときは、Claude が教えてくれます ("You could also say that with ...")。
+
+<p align="center">
+  <img src="docs/images/claude.png" alt="Anki の表現を使った Claude との音声会話" width="260">
+</p>
+
 - **覚える:** 会話中に「覚えて」(remember that) と言うと、その表現が予約されます。スマホの Muse のチャットからも予約できます。
 - **復習する:** 翌朝までに、イラスト・例文・音声 2 つ (表現と例文)・同義語の入ったカードが AnkiDroid に届きます。
-- **また話す:** 新しいカードは単語一覧に加わり、次の会話で使われます。
 
-<table>
-  <tr>
-    <th>Claude の音声モード</th>
-    <th>Anki カード (表)</th>
-    <th>Anki カード (裏)</th>
-  </tr>
-  <tr>
-    <td><img src="docs/images/claude.png" alt="Anki の表現を使った Claude との音声会話" width="260"></td>
-    <td><img src="docs/images/card-front.png" alt="anki-talk のカードの表: 表現、イラスト、例文、音声" width="260"></td>
-    <td><img src="docs/images/card-back.png" alt="anki-talk のカードの裏: 発音、日本語の意味、例文、同義語" width="260"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/images/card-front.png" alt="anki-talk のカードの表: 表現、イラスト、例文、音声" width="260">
+  <img src="docs/images/card-back.png" alt="anki-talk のカードの裏: 発音、日本語の意味、例文、同義語" width="260">
+</p>
+
+- **また話す:** 新しいカードは単語一覧に加わり、次の会話で使われます。
 
 ```mermaid
 flowchart LR

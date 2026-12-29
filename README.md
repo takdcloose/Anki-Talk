@@ -6,16 +6,19 @@ Practice English conversation in Claude's voice mode, connected to your Anki dec
 
 - **Talk:** At the start of a conversation, Claude loads expressions from your Anki collection and uses them as you talk. When something you say could be said with one of your expressions, Claude tells you ("You could also say that with ...").
 
-<img src="docs/images/claude.png" alt="A Claude voice conversation that uses an expression from Anki" width="260">
+<p align="center">
+  <img src="docs/images/claude.png" alt="A Claude voice conversation that uses an expression from Anki" width="260">
+</p>
 
 - **Save:** Say "remember that" during the conversation, and the expression is reserved. You can also reserve from a Muse chat on your phone.
 - **Review:** By the next morning, AnkiDroid has a card with an illustration, an example sentence, two audio clips (the expression and the sentence) and synonyms.
 
-<img src="docs/images/card-front.png" alt="The front of an anki-talk card: the expression, the illustration, the example sentence and the audio" width="260">
-<img src="docs/images/card-back.png" alt="The back of an anki-talk card: the pronunciation, the meaning in Japanese, the example sentence and the synonyms" width="260">
+<p align="center">
+  <img src="docs/images/card-front.png" alt="The front of an anki-talk card: the expression, the illustration, the example sentence and the audio" width="260">
+  <img src="docs/images/card-back.png" alt="The back of an anki-talk card: the pronunciation, the meaning in Japanese, the example sentence and the synonyms" width="260">
+</p>
 
 - **Talk again:** New cards join your vocabulary and show up in the next conversation.
-
 
 ```mermaid
 flowchart LR
