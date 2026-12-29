@@ -1,5 +1,7 @@
 # anki-talk
 
+English | [日本語](README.ja.md)
+
 Practice English conversation in Claude's voice mode, connected to your Anki deck. Everything runs on free plans.
 
 - **Talk:** At the start of a conversation, Claude loads expressions from your Anki collection and uses them as you talk. When something you say could be said with one of your expressions, Claude tells you ("You could also say that with ...").
@@ -39,8 +41,6 @@ flowchart LR
 | `scripts` | Your computer | `npm run init`, `npm run deploy`, `npm run bundle`. |
 | `docs` | | Setup guides. `docs/notes` holds notes from building the project. |
 
-The setup guides and the Muse instructions are written in Japanese.
-
 ## Requirements
 
 All of these have a free plan that is enough.
@@ -57,28 +57,45 @@ On your computer you need Node.js 20 or later, Python 3.12 or later, and git.
 
 ## Deploy
 
-Before you start, create a Cloudflare account and open **Workers & Pages** in the dashboard. Note the name under **Your subdomain**, or choose one if it is not set. Pass exactly this name to `npm run init`: a different name makes the Worker URLs wrong, and the check at the end of `npm run deploy` fails.
+Do these steps in order. Each step needs the one before it.
 
-You do not need to prepare anything else yet. `npm run init` writes `deploy.config.json` for you, and Google sign-in and Cloudflare Access are set up after the deploy (see below).
+1. **Find your workers.dev subdomain.** Create a Cloudflare account, open **Workers & Pages** in the dashboard, and note the name under **Your subdomain**. If it is not set, choose one. You pass exactly this name in step 4. A different name makes the Worker URLs wrong, and the check in step 5 fails.
 
-```sh
-git clone https://github.com/<your-user>/anki-talk.git
-cd anki-talk
-npm install
-npx wrangler login
-npm run init -- --subdomain <your workers.dev subdomain>   # creates the D1 database and writes deploy.config.json
-npm run deploy                                               # deploys the three Workers and checks they refuse anonymous requests
-```
+2. **Get the code.**
 
-Right after this deploy, nobody can use anki-talk yet: sign-in answers 503 until its secrets are set, and the batch API answers 503 until Cloudflare Access is set up. The secrets can only be set once the Workers exist, so these steps come after the deploy.
+   ```sh
+   git clone https://github.com/<your-user>/anki-talk.git
+   cd anki-talk
+   npm install
+   ```
 
-Then follow these guides, in order:
+3. **Sign in to Cloudflare.**
 
-1. [Google sign-in and the Claude connector](docs/setup-cloudflare-and-google.md)
-2. [Protect the batch API with Cloudflare Access](docs/setup-cloudflare-access.md)
-3. [Set up the Muse VM](muse/setup-vm.md)
+   ```sh
+   npx wrangler login
+   ```
 
-Finally, add the [conversation instructions](docs/claude-instructions.md) to a Claude project.
+4. **Create the database and the config file.** This creates the D1 database `anki-talk` (or reuses it) and writes `deploy.config.json`.
+
+   ```sh
+   npm run init -- --subdomain <your workers.dev subdomain>
+   ```
+
+5. **Deploy the Workers.** This deploys the three Workers and checks that they refuse anonymous requests.
+
+   ```sh
+   npm run deploy
+   ```
+
+   Nobody can use anki-talk yet: sign-in answers 503 until its secrets are set (step 6), and the batch API answers 503 until Cloudflare Access is set up (step 7). The secrets can only be set once the Workers exist, which is why these steps come after the deploy.
+
+6. **Set up Google sign-in and the Claude connector.** Follow [Setup 1](docs/setup-cloudflare-and-google.md). Sections 1 and 3 of that guide are steps 1–5 above, so do only sections 2, 4 and 5.
+
+7. **Protect the batch API with Cloudflare Access.** Follow [Setup 2](docs/setup-cloudflare-access.md).
+
+8. **Set up the Muse VM.** Follow [Setup 3](muse/setup-vm.md).
+
+9. **Add the conversation instructions to a Claude project.** Copy [docs/claude-instructions.md](docs/claude-instructions.md) into the project's instructions.
 
 `deploy.config.json` and the `workers/*/wrangler.deploy.jsonc` files generated from it hold your own values, so git ignores them. Leave the placeholders in `workers/*/wrangler.jsonc` as they are.
 
@@ -96,7 +113,7 @@ uv pip install --python .venv/bin/python -e '.[test]'
 
 - To deploy one Worker only: `npm run deploy -- --only mcp-server`.
 - The local development server (`npx wrangler dev`) listens on `127.0.0.1` only.
-- To update the program on the VM, rebuild the ZIP with `npm run bundle` and hand it to Muse as described in [updating the program](muse/setup-vm.md#プログラムを更新するとき).
+- To update the program on the VM, rebuild the ZIP with `npm run bundle` and hand it to Muse as described in [updating the program](muse/setup-vm.md#updating-the-program).
 
 ## Security
 

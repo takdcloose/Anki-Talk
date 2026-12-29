@@ -1,87 +1,87 @@
-# Muse の VM でできること (確認結果)
+# What the Muse VM can do (results)
 
-> 構築時の記録です。Muse の VM で何ができるかを確かめたときの依頼文と結果を、そのまま残しています。手順書ではありません。
+> A record from building the project. It keeps, as they were, the prompts and results from checking what the Muse VM can do. It is not a setup guide.
 
-`muse-check.md` の依頼文に対する Muse の回答 (2026-12-17) をまとめたものです。
-「確認済み」は Muse が実際に実行した項目、「方法あり」は Muse が仕組みを説明しただけで実地では試していない項目です。
+This is a summary of Muse's answer (2026-12-17) to the prompt in `muse-check.md`.
+"Verified" means Muse actually ran it. "Described" means Muse only explained how it works and did not try it.
 
-## 環境
+## Environment
 
-| 項目 | 結果 | 状態 |
+| Item | Result | Status |
 |---|---|---|
-| OS | Ubuntu 24.04.5 LTS、x86_64 | 確認済み |
-| Python | 3.12.3、pip 24.0、git 2.43.0 | 確認済み |
-| 永続領域 | `~/workspace` (`/home/hatch/workspace`)。会話をまたいで残る。空き約 149 GB (保証値ではない) | 確認済み |
-| 一時領域 | `/tmp` は 512 MB の tmpfs。永続データは置かない | 確認済み |
+| OS | Ubuntu 24.04.5 LTS, x86_64 | Verified |
+| Python | 3.12.3, pip 24.0, git 2.43.0 | Verified |
+| Persistent storage | `~/workspace` (`/home/hatch/workspace`). Kept across conversations. About 149 GB free (not guaranteed) | Verified |
+| Temporary storage | `/tmp` is a 512 MB tmpfs. Do not keep persistent data there | Verified |
 
-## 外部への HTTPS 通信
+## Outbound HTTPS
 
-- curl、urllib、requests (2.31.0) のいずれも、独自の User-Agent で `https://example.com/` から 200 を受け取れた。確認済み。
-- MCP サーバーへの POST は未確認。デプロイ後に確認する。
+- curl, urllib and requests (2.31.0) all got 200 from `https://example.com/` with a custom User-Agent. Verified.
+- A POST to the MCP server was not checked. Check it after deploying.
 
-## Anki ライブラリ
+## Anki library
 
-- 仮想環境に `pip install anki` で **26.11** が入った。確認済み。
-- `anki.version` は存在しない。バージョンは `importlib.metadata.version("anki")` か `anki.buildinfo.version` で取る。
-- 一時ディレクトリで空のコレクションを作って閉じられた (同期はしていない)。確認済み。
+- `pip install anki` in a virtual environment installed **26.11**. Verified.
+- `anki.version` does not exist. Get the version with `importlib.metadata.version("anki")` or `anki.buildinfo.version`.
+- An empty collection could be created in a temporary directory and closed (no sync). Verified.
 
-## 生成したファイル
+## Generated files
 
-- **画像:** 生成直後は WebP (1600x1600、約 324 KB)。PNG への変換もできた。確認済み。
-- **音声:** `/opt/hatch/bin/tts speak --output <path>.mp3 --language en --text-stdin` で MP3 (128 kbps、24 kHz、モノラル) を作れた。スクリプトから直接呼べるコマンド。声は 1,249 種類あり、アクセント (American、British など) とトーンで絞れる。確認済み。
+- **Images:** Right after generation they are WebP (1600x1600, about 324 KB). Converting to PNG also worked. Verified.
+- **Audio:** `/opt/hatch/bin/tts speak --output <path>.mp3 --language en --text-stdin` made an MP3 (128 kbps, 24 kHz, mono). It is a command that scripts can call directly. There are 1,249 voices, which can be filtered by accent (American, British and others) and tone. Verified.
 
-## 定期実行
+## Scheduled runs
 
-- Muse のスケジュール機能で、毎日・時刻・タイムゾーンを指定してエージェントのジョブを登録できる。時刻は数分ずれることがある。方法あり。
-- OS の crontab や常駐プロセスは、VM の入れ替え後に復旧できないため使わない。
-- ジョブの中で、エージェントが生成した文章、画像、音声をファイルとしてスクリプトに渡せる。方法あり。
-- 直近の会話履歴は検索で参照できるが、逐語の全文は保証されない。予約の取りこぼしを避けるため、会話履歴には頼らない。
+- Muse's schedule feature can register an agent job with a daily repeat, a time and a time zone. The time can be off by a few minutes. Described.
+- The OS crontab and background processes are not used, because they cannot be restored after the VM is replaced.
+- In a job, the agent can pass the text, images and audio it generates to a script as files. Described.
+- Recent conversation history can be searched, but the full verbatim text is not guaranteed. To avoid missing reservations, the conversation history is not relied on.
 
-## ファイルの受け渡し
+## Handing over files
 
-- ZIP をチャットに添付すると `~/workspace/user` に置かれ、Muse が展開できる。方法あり。
-- 公開リポジトリなら `git clone` も使える。非公開リポジトリは認証の方法を別に決める必要がある。
-- 差し替えは、新しい ZIP の再添付か、Android アプリの System Files からのアップロード。
+- A ZIP attached to the chat is placed in `~/workspace/user`, and Muse can extract it. Described.
+- `git clone` also works for public repositories. Private repositories need a separate way to authenticate.
+- To replace files, attach a new ZIP again, or upload from System Files in the Android app.
 
-## 秘密情報
+## Secrets
 
-- Muse の Secure Vault (カスタムコネクタの仕組み) に登録した値は、**登録した HTTPS ホストへのリクエスト時にだけ**ヘッダー、クエリ、パスに差し込まれる。スクリプトは値そのものを読めない。方法あり。
-- パスワードログイン、セッションクッキー、署名計算が必要な方式は、この仕組みでは扱えない場合がある。
-- 通常のファイルに秘密を置いてスクリプトから読むことは技術的にはできるが、Muse は推奨していない。
+- Values stored in Muse's Secure Vault (the custom connector mechanism) are inserted into the header, query or path **only on requests to the registered HTTPS host**. Scripts cannot read the value itself. Described.
+- Methods that need a password login, session cookies or a computed signature may not work with this mechanism.
+- Putting a secret in a normal file and reading it from a script is technically possible, but Muse does not recommend it.
 
-## チャットからのスクリプト実行
+## Running scripts from the chat
 
-- チャットの指示で VM 上のスクリプトをその場で実行できる。確認済み。
-- 「覚えてと言われたらこのスクリプトを実行する」という指示は、長期記憶かカスタムスキルとして保存できる。新しい会話での動作は未確認。
+- An instruction in the chat can run a script on the VM right away. Verified.
+- The instruction "when told 覚えて (remember), run this script" can be saved as long-term memory or a custom skill. It has not been checked in a new conversation.
 
-## 設計への反映
+## Decisions for the design
 
-| 項目 | 決めたこと |
+| Item | Decision |
 |---|---|
-| batch-api の認証 | Cloudflare Access のサービストークン。Client ID と Secret は、同期キーと同じ VM 上の保護されたファイルに置く。 |
-| Muse からの予約 | チャットで「覚えて」と言われたら、Muse が予約スクリプトをその場で実行する。会話履歴から拾う方式は使わない。 |
-| 音声 | 予約処理のスクリプトが `/opt/hatch/bin/tts` を直接呼ぶ。声は American の1種類に固定する。 |
-| 画像 | WebP のまま登録する。AnkiDroid で表示できるかは 最初のテストカードで確かめ、表示できなければ PNG に変換する。 |
-| Python | VM と同じ Python 3.12 と anki 26.11 で開発、テストする。 |
-| 定期実行 | Muse のスケジュール機能を使う。 |
-| ファイルの配置 | ZIP をチャットに添付する。 |
-| AnkiWeb の同期キー | VM 上のファイルに置き、本人だけが読める権限にする。Secure Vault では扱えなかった (下記)。 |
+| batch-api authentication | A Cloudflare Access service token. The Client ID and Secret are kept in a protected file on the VM, the same as the sync key. |
+| Reservations from Muse | When told "覚えて" (remember) in the chat, Muse runs the reservation script right away. Picking expressions up from the conversation history is not used. |
+| Audio | The reservation processing script calls `/opt/hatch/bin/tts` directly. The voice is fixed to one American voice. |
+| Images | Added as WebP. Check with the first test card whether AnkiDroid can show it, and convert to PNG if not. |
+| Python | Develop and test with Python 3.12 and anki 26.11, the same as the VM. |
+| Scheduled runs | Use Muse's schedule feature. |
+| Placing files | Attach a ZIP to the chat. |
+| AnkiWeb sync key | Kept in a file on the VM that only the owner can read. Secure Vault could not handle it (see below). |
 
-## 未解決: AnkiWeb の同期キー
+## Open issue: the AnkiWeb sync key
 
-`anki` ライブラリの同期は、Python のプロセス内で同期キーを持ち、ライブラリ自身が AnkiWeb と通信します。スクリプトが値を読めない Secure Vault の方式とは合わない見込みです。置き場所は別に決める必要があります。
+When the `anki` library syncs, the sync key is held inside the Python process, and the library itself talks to AnkiWeb. This is unlikely to fit Secure Vault, where scripts cannot read the value. The key needs to be kept somewhere else.
 
-### Secure Vault での実地確認 (2026-12-17、`muse-check-ankiweb.md`)
+### Hands-on check with Secure Vault (2026-12-17, `muse-check-ankiweb.md`)
 
-ダミーの値 (`anki-talk-dummy-value`、対象ホスト `httpbin.org`) を登録して確認した結果です。
+Results from registering a dummy value (`anki-talk-dummy-value`, target host `httpbin.org`).
 
-| 確認 | 結果 |
+| Check | Result |
 |---|---|
-| `anki-sync` ヘッダーの JSON の一部にプレースホルダー (`hsurr:` で始まる文字列) を入れて送る | **差し替わらなかった**。プレースホルダーのまま届いた。 |
-| カスタムヘッダーの値全体をプレースホルダーにする | **差し替わらなかった**。 |
-| Muse の標準ヘルパー `add_surrogate_to_request` で urllib から送る | **差し替わらなかった**。 |
-| `Authorization: Bearer <プレースホルダー>` で送る | HTTP 401 で応答が空。送信経路が介入しているが、差し替えが成功したかは不明。 |
-| `anki` ライブラリ (Rust の reqwest) から `sync_status` で httpbin.org に送る | **届いた**。`missing original size` (Anki 形式でない応答) で失敗するのは想定どおり。`/status/418/` では 418 を読めた。 |
-| 対象ホストの指定 | 最大10件まで列挙できる。ワイルドカードは確認できていない。 |
+| Send with a placeholder (a string starting with `hsurr:`) as part of the JSON in the `anki-sync` header | **Not replaced.** The placeholder arrived as is. |
+| Use a placeholder as the whole value of a custom header | **Not replaced.** |
+| Send from urllib with Muse's standard helper `add_surrogate_to_request` | **Not replaced.** |
+| Send with `Authorization: Bearer <placeholder>` | HTTP 401 with an empty response. Something on the sending path intervenes, but it is unclear whether the replacement worked. |
+| Send from the `anki` library (Rust's reqwest) to httpbin.org with `sync_status` | **Arrived.** It fails with `missing original size` (a response not in Anki's format), as expected. With `/status/418/` it could read the 418. |
+| Target hosts | Up to 10 can be listed. Wildcards were not confirmed. |
 
-結論: AnkiWeb の同期キーは Secure Vault では扱えない。ユーザーの判断で、同期キーと batch-api のサービストークンはどちらも VM 上の権限を絞ったファイルに置く。
+Conclusion: Secure Vault cannot handle the AnkiWeb sync key. As the user decided, both the sync key and the batch-api service token are kept in files with restricted permissions on the VM.

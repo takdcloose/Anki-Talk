@@ -1,28 +1,30 @@
-# 初期設定 3: Muse の VM への配置と初回の確認
+# Setup 3: Put anki-talk on the Muse VM and check it works
 
-手元の PC (Mac か Linux) で準備したものを Muse の VM に置き、テストカード1枚が AnkiDroid に届くまでを確かめます。
-[初期設定 1](../docs/setup-cloudflare-and-google.md) と [初期設定 2](../docs/setup-cloudflare-access.md) が終わっている前提です。
+English | [日本語](setup-vm.ja.md)
 
-作業は「手元の PC での準備」「Muse への依頼」「動作確認」の3段階です。以降、リポジトリを置いたフォルダを `anki-talk/` と書きます。
+In this guide you prepare some files on your computer (Mac or Linux), put them on the Muse VM, and check that one test card reaches AnkiDroid.
+Finish [Setup 1](../docs/setup-cloudflare-and-google.md) and [Setup 2](../docs/setup-cloudflare-access.md) first.
 
-## 1. 手元の PC での準備
+The work has three parts: preparing on your computer, asking Muse, and checking that it works. Below, `anki-talk/` means the folder where you cloned the repository.
 
-### 1-1. AnkiDroid を同期しておく
+## 1. Prepare on your computer
 
-VM は最初に AnkiWeb からコレクション全体を取り込みます。取り込む前に、AnkiDroid で同期して AnkiWeb を最新にしておいてください。
+### 1-1. Sync AnkiDroid
 
-### 1-2. ZIP を作る
+The first thing the VM does is download your whole collection from AnkiWeb. Before that, sync AnkiDroid so that AnkiWeb is up to date.
+
+### 1-2. Build the ZIP
 
 ```sh
 cd anki-talk
 npm run bundle
 ```
 
-`dist/anki-talk-muse.zip` ができます。プログラムと Muse 向けの指示だけが入っており、秘密情報は入っていません。中の `ankitalk/config.example.json` には、`deploy.config.json` から自分の batch API の URL が書き込まれます。
+This creates `dist/anki-talk-muse.zip`. It holds only the program and the instructions for Muse. It holds no secrets. The `ankitalk/config.example.json` inside it gets your own batch API URL from `deploy.config.json`.
 
-### 1-3. 秘密情報のファイルを2つ作る
+### 1-3. Create the two secret files
 
-手元の PC に ankitalk を入れ、ターミナルで次を実行します。入力を求められたら、端末に直接入力してください。Python 3.12 以上が必要です ([uv](https://docs.astral.sh/uv/) を使う例)。
+Install ankitalk on your computer and run the commands below in a terminal. When they ask for input, type it directly into the terminal. You need Python 3.12 or later (this example uses [uv](https://docs.astral.sh/uv/)).
 
 ```sh
 cd anki-talk/ankitalk
@@ -33,110 +35,114 @@ mkdir -p -m 700 ~/anki-talk-secrets
 .venv/bin/ankitalk save-access-token --file ~/anki-talk-secrets/access-token.json
 ```
 
-- `login`: AnkiWeb のメールアドレスとパスワードを入力します。パスワードは保存されず、同期キーだけがファイルに残ります。
-- `save-access-token`: Cloudflare のサービストークン `anki-talk-muse` の Client ID と Client Secret を入力します。
+- `login`: Enter your AnkiWeb email address and password. The password is not saved. Only the sync key is written to the file.
+- `save-access-token`: Enter the Client ID and Client Secret of the Cloudflare service token `anki-talk-muse`.
 
-どちらのファイルも、本人だけが読める権限 (0600) で作られます。
+Both files are created so that only you can read them (mode 0600).
 
-## 2. Muse への依頼
+## 2. Ask Muse
 
-次の3つのファイルを Muse のチャットに添付し、下の「依頼文」を送ります。
+1. Attach these three files to a Muse chat:
+   - `dist/anki-talk-muse.zip`
+   - `~/anki-talk-secrets/ankiweb.json`
+   - `~/anki-talk-secrets/access-token.json`
+2. Send the request below.
 
-- `dist/anki-talk-muse.zip`
-- `~/anki-talk-secrets/ankiweb.json`
-- `~/anki-talk-secrets/access-token.json`
+Attach the secret files as files. Do not paste their contents into the chat.
 
-秘密情報のファイルは、中身をチャットに貼らず、ファイルとして添付してください。
-
-### 依頼文 (ここから下を Muse に送る)
+### Request (send everything below to Muse)
 
 ```text
-anki-talk の仕組みを、あなたの VM に配置してください。添付した3つのファイルを使います。
+Please set up anki-talk on your VM. Use the three attached files.
 
-守ってほしいこと
-- ankiweb.json と access-token.json は秘密情報です。中身を表示、要約、引用しないでください。cat などで開かず、移動と権限の変更だけを行ってください。
-- 手順にないコマンドで Anki のコレクションや AnkiWeb を操作しないでください。
-- 各手順の結果は、コマンドの出力 (JSON) の status と、エラーがあればその内容だけを報告してください。
+Rules
+- ankiweb.json and access-token.json are secrets. Do not show, summarize or quote their contents. Do not open them with cat or similar commands. Only move them and change their permissions.
+- Do not touch the Anki collection or AnkiWeb with any command that is not in these steps.
+- For each step, report only the status in the command's output (JSON), and the error if there is one.
 
-手順
-1. ZIP を展開する。
-   cd ~/workspace && python3 -m zipfile -e <添付の anki-talk-muse.zip のパス> .
-   ~/workspace/anki-talk/ankitalk と ~/workspace/anki-talk/muse ができていることを確認する。
-2. 仮想環境を作り、インストールしてテストを実行する。
+Steps
+1. Extract the ZIP.
+   cd ~/workspace && python3 -m zipfile -e <path of the attached anki-talk-muse.zip> .
+   Check that ~/workspace/anki-talk/ankitalk and ~/workspace/anki-talk/muse exist.
+2. Create a virtual environment, install, and run the tests.
    cd ~/workspace/anki-talk
    python3 -m venv .venv
    .venv/bin/pip install -e './ankitalk[test]'
    .venv/bin/python -m pytest -q ankitalk/tests
-   テストがすべて通ったかを報告する。
-3. 秘密情報を置く。
+   Report whether all tests passed.
+3. Put the secrets in place.
    mkdir -p ~/workspace/anki-talk/secrets && chmod 700 ~/workspace/anki-talk/secrets
-   添付の ankiweb.json と access-token.json を ~/workspace/anki-talk/secrets/ に移動し (コピーではなく移動)、chmod 600 にする。
-   添付ファイルの元の場所に、コピーが残っていないことを確認する。
-4. 設定ファイルを作る。
+   Move (do not copy) the attached ankiweb.json and access-token.json into ~/workspace/anki-talk/secrets/, and chmod 600 them.
+   Check that no copy is left where the attachments were.
+4. Create the config file.
    cp ~/workspace/anki-talk/ankitalk/config.example.json ~/workspace/anki-talk/ankitalk.json
-   中身は変更しない。
-5. batch API につながるか確認する。
+   Do not change its contents.
+5. Check that the batch API can be reached.
    ~/workspace/anki-talk/.venv/bin/ankitalk pending --config ~/workspace/anki-talk/ankitalk.json
-6. AnkiWeb からコレクションを取り込む (初回だけの操作)。
+6. Download the collection from AnkiWeb (first time only).
    ~/workspace/anki-talk/.venv/bin/ankitalk sync --config ~/workspace/anki-talk/ankitalk.json --allow-initial-download
-   出力の status (downloaded になるはず) と notes (ノート数) を報告する。
-   status が stopped の場合は、message をそのまま報告して止まる。
-7. デッキとノートタイプの一覧を出す。
+   Report the status in the output (it should be downloaded) and notes (the number of notes).
+   If the status is stopped, report the message as it is and stop.
+7. List the decks and note types.
    ~/workspace/anki-talk/.venv/bin/ankitalk inspect --config ~/workspace/anki-talk/ankitalk.json
-   出力の decks (名前とカード数)、notetypes (名前、ノート数、expression_from、examples)、vocabulary を、表にして見せる。
+   Show decks (name and card count), notetypes (name, note count, expression_from, examples) and vocabulary from the output as tables.
 ```
 
-## 3. 設定を決める
+## 3. Choose the settings
 
-手順 7 の一覧を見て、次の2点を決めます。決めたら Muse に「ankitalk.json の conversation_decks を [...] にして」のように頼みます。
+1. Look at the lists from step 7 and decide the settings in the table below.
+2. Ask Muse to change them, for example: "Set conversation_decks in ankitalk.json to [...]".
+3. Ask Muse to run `inspect` again, and check the `vocabulary` count.
 
-| 設定 | 意味 | 初期値 |
+| Setting | Meaning | Default |
 |---|---|---|
-| `conversation_decks` | Claude が会話で使う単語を読むデッキ。サブデッキも含む。 | `null` (すべてのデッキ) |
-| `expression_fields` | ノートタイプごとに、表現が入っているフィールド。`examples` が表現になっていないノートタイプだけ指定する。 | `{}` (先頭のフィールド) |
-| `new_card_deck` | 新しく作るカードの保存先。既存のデッキとは別の新しいデッキ。 | `"anki-talk"` |
+| `conversation_decks` | The decks Claude reads words from for conversations. Subdecks are included. | `null` (all decks) |
+| `expression_fields` | For each note type, the field that holds the expression. Set it only for note types whose `examples` are not expressions. | `{}` (the first field) |
+| `new_card_deck` | Where new cards go. A new deck, separate from your existing decks. | `"anki-talk"` |
 
-- 指定しなかったデッキの単語も単語一覧には入り、予約の重複チェックに使われます。会話に使われないだけです。
-- `new_card_deck` のデッキは、最初のカードを作るときに自動で作られます。会話に使うデッキを絞る場合は、このデッキも `conversation_decks` に入れると、作ったカードの表現も会話に出てくるようになります。
-- 設定を変えたら、`inspect` をもう一度実行して `vocabulary` の件数を確かめます。
+- Words in decks you did not choose are still in the vocabulary and are used to find duplicate reservations. They are just not used in conversations.
+- The `new_card_deck` deck is created automatically with the first card. If you limit the conversation decks, add this deck to `conversation_decks` too, so that the expressions on new cards also come up in conversations.
 
-## 4. テストカード1枚で通しで確かめる
+## 4. Check everything with one test card
 
-1. Claude の音声会話か Muse のチャットで、表現を1つ予約します (例: 「"call it a day" を覚えて」)。
-2. Muse に「~/workspace/anki-talk/muse/daily_job.md の『ジョブの指示』を、スケジュールには登録せず、今1回だけ実行して」と頼みます。
-3. 報告に予約した表現が「追加した表現」として出ることを確かめます。
-4. AnkiDroid で同期し、`anki-talk` デッキに次のカードがあることを確かめます。
-   - イラスト、例文、見出しと例文の2つの再生ボタン
-   - 裏面の日本語の解説、発音記号、類義語、詳細の折り畳み
-5. 既存のデッキのカード数と学習の予定が変わっていないことを確かめます。
-6. Claude の音声会話で新しい会話を始め、Anki の単語が会話に出てくることを確かめます。
+1. In a Claude voice conversation or a Muse chat, reserve one expression (for example: "覚えて: call it a day").
+2. Ask Muse: "Run the Job instructions in ~/workspace/anki-talk/muse/daily_job.md once now. Do not add them to the schedule."
+3. Check that the report lists the expression you reserved as an added expression.
+4. Sync AnkiDroid, and check that the `anki-talk` deck has a card with:
+   - an illustration, an example sentence, and two play buttons (the expression and the sentence)
+   - on the back: the Japanese explanation, the pronunciation, synonyms, and a collapsible details section
+5. Check that the card counts and review schedules of your existing decks have not changed.
+6. Start a new Claude voice conversation, and check that words from Anki come up in it.
 
-イラストが表示されない場合は、Muse に `card-<id>.json` の `image` を PNG にして作り直すよう頼みます (WebP が表示できない端末への対処)。
+If the illustration does not show, ask Muse to remake the card with a PNG as `image` in `card-<id>.json`. Some devices cannot show WebP.
 
-## 5. 定期実行と「覚えて」を登録する
+## 5. Schedule the daily job and set up "remember that"
 
-1. Muse に「~/workspace/anki-talk/muse/daily_job.md の『ジョブの指示』を、毎日 5:00 (Asia/Tokyo) のジョブとして登録して」と頼みます。時刻は好みで変えて構いません。
-2. Muse に「~/workspace/anki-talk/muse/remember.md の『指示』を長期記憶として保存して」と頼みます。新しい会話で「"call it a day" を覚えて」と話して試します。
-3. Claude のプロジェクトに [会話の指示](../docs/claude-instructions.md) を入れます。
+1. Ask Muse: "Add the Job instructions in ~/workspace/anki-talk/muse/daily_job.md as a job that runs every day at 5:00 (Asia/Tokyo)." You can change the time.
+2. Ask Muse: "Save the Instructions in ~/workspace/anki-talk/muse/remember.md to your long-term memory." Try it in a new chat by saying "覚えて: call it a day".
+3. Add the [conversation instructions](../docs/claude-instructions.md) to a Claude project.
 
-## プログラムを更新するとき
+## 6. Delete the secrets from your computer
 
-`npm run bundle` で ZIP を作り直して Muse に添付し、次を頼みます。`ankitalk.json`、`secrets`、`data` は ZIP に含まれないので、上書きされません。
-
-```text
-anki-talk のプログラムを更新します。添付の ZIP を使ってください。secrets の中のファイルは開かないでください。
-1. cd ~/workspace && python3 -m zipfile -e <添付の ZIP のパス> .
-2. cd ~/workspace/anki-talk && .venv/bin/pip install -e './ankitalk[test]' && .venv/bin/python -m pytest -q ankitalk/tests
-3. テスト結果の最後の行を見せてください。
-```
-
-## 6. 手元の PC の秘密情報を消す
-
-VM に置けたら、手元の PC の秘密情報のファイルは不要です。
+Once the secrets are on the VM, you no longer need the files on your computer.
 
 ```sh
 rm ~/anki-talk-secrets/ankiweb.json ~/anki-talk-secrets/access-token.json
 rmdir ~/anki-talk-secrets
 ```
 
-もう一度必要になったら、手順 1-3 で作り直せます。
+If you need them again, create them again with step 1-3.
+
+## Updating the program
+
+1. Rebuild the ZIP with `npm run bundle`.
+2. Attach the ZIP to a Muse chat and send the request below.
+
+`ankitalk.json`, `secrets` and `data` are not in the ZIP, so they are not overwritten.
+
+```text
+Please update the anki-talk program with the attached ZIP. Do not open the files in secrets.
+1. cd ~/workspace && python3 -m zipfile -e <path of the attached ZIP> .
+2. cd ~/workspace/anki-talk && .venv/bin/pip install -e './ankitalk[test]' && .venv/bin/python -m pytest -q ankitalk/tests
+3. Show me the last line of the test results.
+```

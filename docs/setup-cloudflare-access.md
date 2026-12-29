@@ -1,52 +1,54 @@
-# 初期設定 2: batch API を Cloudflare Access で保護する
+# Setup 2: Protect the batch API with Cloudflare Access
 
-`anki-talk-batch-api` は、Muse の VM のスクリプトだけが呼ぶ API です。
-Cloudflare Access を前に置き、決まった1つのサービストークンを持つ要求だけを通します。Worker 自身も、Access が付ける JWT を検証してから処理します。
+English | [日本語](setup-cloudflare-access.ja.md)
 
-`npm run deploy` の直後の batch API は、Access の設定が終わるまですべての要求に `503` を返します。
+`anki-talk-batch-api` is an API that only the scripts on the Muse VM call.
+Cloudflare Access sits in front of it and lets through only requests that carry one specific service token. The Worker also checks the JWT that Access adds before it does anything.
 
-画面の名称は変わることがあります。
+Right after `npm run deploy`, the batch API answers `503` to every request until Access is set up.
 
-## 1. Zero Trust を有効にする
+Screen names may change over time.
 
-1. Cloudflare ダッシュボードで **Zero Trust** を開きます。初回はセットアップが始まります。
-2. **チーム名** を決めます。チームのドメインは `https://<チーム名>.cloudflareaccess.com` になります。
-3. プランは **Free** を選びます。支払い方法の登録を求められた場合は、画面の案内に従います (Free プランの範囲では請求されません)。
+## 1. Turn on Zero Trust
 
-チーム名は後から **Zero Trust → Settings** で確認できます。
+1. Open **Zero Trust** in the Cloudflare dashboard. The first time, a setup starts.
+2. Choose a **team name**. Your team domain becomes `https://<team-name>.cloudflareaccess.com`.
+3. Choose the **Free** plan. If you are asked for a payment method, follow the instructions on screen (you are not charged within the Free plan).
 
-## 2. サービストークンを作る
+You can check the team name later in **Zero Trust → Settings**.
 
-1. **Zero Trust → Access controls → Service credentials → Service tokens** で **Create Service Token** を選びます。
-2. 名前: `anki-talk-muse`
-3. 有効期間: **1 year** を勧めます。期限が切れると毎日のジョブが止まるので、更新日を控えておきます。
-4. 表示される **Client ID** と **Client Secret** を控えます。**Client Secret はこの画面でしか表示されません。** パスワード管理アプリなど安全な場所に保存し、チャットには貼らないでください。Muse の VM に置くのは [初期設定 3](../muse/setup-vm.md) です。
+## 2. Create a service token
 
-## 3. Worker を Access で保護する
+1. In **Zero Trust → Access controls → Service credentials → Service tokens**, choose **Create Service Token**.
+2. Name: `anki-talk-muse`
+3. Duration: **1 year** is recommended. When the token expires, the daily job stops, so note the renewal date.
+4. Note the **Client ID** and **Client Secret** that are shown. **The Client Secret is shown only on this screen.** Save it somewhere safe, such as a password manager, and do not paste it into a chat. You put it on the Muse VM in [Setup 3](../muse/setup-vm.md).
 
-1. **Workers & Pages → anki-talk-batch-api → Access** タブを開きます。
-2. **Protect this Worker behind Access** を選び、**All traffic** を選びます。
-3. 認証ポリシーは、いったん **Cloudflare account** を選んで **Apply Access** を押します (手順 4 で置き換えます)。
+## 3. Protect the Worker with Access
 
-## 4. サービストークンだけを通すポリシーにする
+1. Open **Workers & Pages → anki-talk-batch-api → Access**.
+2. Choose **Protect this Worker behind Access**, then **All traffic**.
+3. For the policy, choose **Cloudflare account** for now and press **Apply Access** (you replace it in step 4).
 
-1. **Zero Trust → Access controls → Applications** で、手順 3 で作られたアプリケーションを **Edit** します。
-2. **Policies** で新しいポリシーを追加します。
+## 4. Allow only the service token
+
+1. In **Zero Trust → Access controls → Applications**, **Edit** the application created in step 3.
+2. Under **Policies**, add a new policy:
    - Action: **Service Auth**
    - Include: **Service Token** → `anki-talk-muse`
-3. 手順 3 で選んだ **Cloudflare account** のポリシーを削除します。残るポリシーは `Service Auth` の1つだけにします。
-4. アプリケーションの **Application Audience (AUD) Tag** を控えます。
+3. Delete the **Cloudflare account** policy you chose in step 3. Only the `Service Auth` policy should remain.
+4. Note the application's **Application Audience (AUD) Tag**.
 
-AUD タグが画面で見つからないときは、トークンなしの要求に対する応答のヘッダーで確かめられます。AUD タグは秘密情報ではありません。
+If you cannot find the AUD tag on screen, you can read it from the response headers of a request without a token. The AUD tag is not a secret.
 
 ```sh
 curl -s -o /dev/null -D - -A 'Mozilla/5.0' \
-  https://anki-talk-batch-api.<サブドメイン>.workers.dev/v1/health | grep -i cf-access-aud
+  https://anki-talk-batch-api.<subdomain>.workers.dev/v1/health | grep -i cf-access-aud
 ```
 
-## 5. Worker に設定値を登録する
+## 5. Set the values on the Worker
 
-ターミナルで次を実行し、値の入力を求められたら直接入力します。
+Run the following in a terminal. When asked for a value, type it in directly.
 
 ```sh
 cd anki-talk/workers/batch-api
@@ -55,32 +57,32 @@ npx wrangler secret put ACCESS_AUD
 npx wrangler secret put ALLOWED_SERVICE_TOKEN_CLIENT_ID
 ```
 
-| 名前 | 値 |
+| Name | Value |
 |---|---|
-| `ACCESS_TEAM_DOMAIN` | `https://<チーム名>.cloudflareaccess.com` |
-| `ACCESS_AUD` | 手順 4 の AUD タグ |
-| `ALLOWED_SERVICE_TOKEN_CLIENT_ID` | 手順 2 の Client ID (末尾が `.access`)。Client Secret ではありません。 |
+| `ACCESS_TEAM_DOMAIN` | `https://<team-name>.cloudflareaccess.com` |
+| `ACCESS_AUD` | The AUD tag from step 4 |
+| `ALLOWED_SERVICE_TOKEN_CLIENT_ID` | The Client ID from step 2 (it ends with `.access`). Not the Client Secret. |
 
-## 6. 動作を確かめる
+## 6. Check that it works
 
-次をターミナルに貼って実行します (zsh 用)。Client ID と Client Secret の入力を求められます。Secret は画面に表示されません。
+Paste the following into a terminal and run it (for zsh). It asks for the Client ID and the Client Secret. The secret is not shown on screen.
 
 ```sh
-B=https://anki-talk-batch-api.<サブドメイン>.workers.dev
+B=https://anki-talk-batch-api.<subdomain>.workers.dev
 read -r "CF_ID?Client ID: "; read -rs "CF_SECRET?Client Secret: "; echo
-echo "--- トークンあり (200 と {\"ok\":true} が正しい):"
+echo "--- With the token (expected: 200 and {\"ok\":true}):"
 curl -s -A 'anki-talk-check/1.0' -w ' [%{http_code}]\n' \
   -H "CF-Access-Client-Id: $CF_ID" -H "CF-Access-Client-Secret: $CF_SECRET" "$B/v1/health"
-echo "--- トークンなし (Access に止められて 403 が正しい):"
+echo "--- Without the token (expected: 403, blocked by Access):"
 curl -s -o /dev/null -A 'anki-talk-check/1.0' -w '[%{http_code}]\n' "$B/v1/health"
 unset CF_ID CF_SECRET
 ```
 
-## うまくいかないとき
+## Troubleshooting
 
-| 症状 | 原因と対処 |
+| Symptom | Cause and fix |
 |---|---|
-| トークンありで `{"error":"not_configured"}` (503) | 手順 5 の設定値が未登録か、`ACCESS_TEAM_DOMAIN` の形式が違います (`https://` で始まり `.cloudflareaccess.com` で終わる)。`cd workers/batch-api && npx wrangler tail` を実行すると、ログの `access_denied` の `reason` に、どの設定値の問題かが出ます (値は出ません)。 |
-| トークンありで `{"error":"access_denied"}` (403) | `ACCESS_AUD` か `ALLOWED_SERVICE_TOKEN_CLIENT_ID` が違います。上と同じく `wrangler tail` で `reason` を確認します。 |
-| トークンありでログイン画面の HTML が返る | 手順 4 のポリシーの Action が **Service Auth** になっていません。 |
-| トークンなしで `{"error":"not_configured"}` が返る | Access がまだ前に入っていません (手順 3)。 |
+| `{"error":"not_configured"}` (503) with the token | The values from step 5 are not set, or `ACCESS_TEAM_DOMAIN` has the wrong format (it must start with `https://` and end with `.cloudflareaccess.com`). Run `cd workers/batch-api && npx wrangler tail`: the `reason` of `access_denied` in the log tells you which value is the problem (the values themselves are not logged). |
+| `{"error":"access_denied"}` (403) with the token | `ACCESS_AUD` or `ALLOWED_SERVICE_TOKEN_CLIENT_ID` is wrong. Check the `reason` with `wrangler tail`, as above. |
+| A sign-in page (HTML) comes back with the token | The policy's Action in step 4 is not **Service Auth**. |
+| `{"error":"not_configured"}` comes back without the token | Access is not in front of the Worker yet (step 3). |

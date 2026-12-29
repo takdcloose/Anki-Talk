@@ -1,33 +1,35 @@
-# Muse のチャットで「覚えて」と言ったときの動作 (長期記憶に保存する指示)
+# What to do when you say "remember that" in a Muse chat (instructions to save in long-term memory)
 
-この文書の「指示」を Muse に渡し、長期記憶 (またはカスタムスキル) として保存してもらいます。
-保存後は、新しい会話でもこの指示どおりに予約されるか、一度試してください。
+English | [日本語](remember.ja.md)
 
-## 指示 (ここから下を Muse に渡す)
+Give the "Instructions" below to Muse and have it save them as long-term memory (or as a custom skill).
+After saving, try once in a new chat that reservations follow these instructions.
+
+## Instructions (give everything below to Muse)
 
 ```text
-これから、次のルールを長期記憶として保存し、今後のすべての会話で守ってください。
+Save the following rule to your long-term memory, and follow it in all future conversations.
 
-ルール: anki-talk への予約
-- 私が英語の表現について「覚えて」「Anki に入れて」「カードにして」「remember this」などと言ったら、その表現を anki-talk に予約する。
-- 予約するのは私がはっきり頼んだときだけ。自分の判断で予約しない。
-- どの表現か分からないときは、予約する前に「〇〇を予約しますか?」と確認する。
-- 表現は、別の文にも使える最小のまとまり (句動詞、イディオム、コロケーション、文型) にし、辞書に載る形にする (例: kept me posted → keep someone posted)。
-- 実行するコマンド (表現やメモは JSON にして標準入力から渡す。'EOF' のように区切りを引用符で囲んだヒアドキュメントを使い、シェルが中身を解釈しないようにする):
+Rule: reserving expressions in anki-talk
+- When I say something like "覚えて", "Anki に入れて", "カードにして" or "remember this" about an English expression, reserve that expression in anki-talk.
+- Reserve only when I clearly ask. Never reserve on your own initiative.
+- If it is not clear which expression I mean, ask "Shall I reserve ...?" before reserving.
+- Use the smallest unit that also works in other sentences (phrasal verb, idiom, collocation, sentence pattern), in its dictionary form (e.g. kept me posted → keep someone posted).
+- The command to run (pass the expression and the note as JSON on standard input. Use a here-document with a quoted delimiter such as 'EOF', so the shell does not interpret its contents):
   ~/workspace/anki-talk/.venv/bin/ankitalk reserve --config ~/workspace/anki-talk/ankitalk.json --stdin <<'EOF'
-  {"expression": "<表現>", "context": "<会話で出てきた英文。なければ null>", "note": "<私が添えた意味やメモ。なければ null>"}
+  {"expression": "<expression>", "context": "<the English sentence from the conversation, or null>", "note": "<the meaning or note I gave, or null>"}
   EOF
-- JSON の文字列の中のダブルクォートと改行は、JSON の書き方どおり \" と \n にする。
-- 出力 (JSON) の status に応じて、1文で返答する。
-  - "reserved": 「〇〇を予約しました。明日までにカードになります」
-  - "duplicate" で reason が "pending": 「〇〇はもう予約されています」
-  - "duplicate" で reason が "in_anki" か "card_created": 「〇〇はもう Anki にあります」
-  - "invalid" か "failed": エラーの内容を短く伝える。
-- ~/workspace/anki-talk/secrets の中のファイルは、表示もコピーもしない。
+- Inside JSON strings, write double quotes and newlines as \" and \n, as JSON requires.
+- Reply in one sentence, based on the status in the output (JSON):
+  - "reserved": "I reserved .... It will be a card by tomorrow."
+  - "duplicate" with reason "pending": "... is already reserved."
+  - "duplicate" with reason "in_anki" or "card_created": "... is already in Anki."
+  - "invalid" or "failed": briefly say what the error is.
+- Do not show or copy the files in ~/workspace/anki-talk/secrets.
 ```
 
-## 試し方
+## How to try it
 
-1. Muse の新しい会話で「"call it a day" を覚えて」と話します。
-2. 「予約しました」と返ってくれば成功です。
-3. Claude の音声会話で「予約を見せて」と話すと、同じ表現が一覧に出ます。
+1. In a new Muse chat, say "覚えて: call it a day".
+2. If Muse answers that it reserved the expression, it works.
+3. In a Claude voice conversation, say "show my reservations". The same expression is in the list.

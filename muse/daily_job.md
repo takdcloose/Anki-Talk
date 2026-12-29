@@ -1,82 +1,84 @@
-# 毎日のジョブ (Muse のスケジュール機能に登録する指示)
+# Daily job (instructions for Muse's schedule feature)
 
-この文書の「ジョブの指示」を、Muse のスケジュール機能に毎日1回のジョブとして登録します。
-時刻は例として毎朝 5:00 (Asia/Tokyo) にしています。数分ずれても問題ありません。
+English | [日本語](daily_job.ja.md)
 
-## ジョブの指示 (ここから下をジョブの本文にする)
+Add the "Job instructions" below to Muse's schedule feature as a job that runs once a day.
+The example time is 5:00 every morning (Asia/Tokyo). A few minutes off is fine.
+
+## Job instructions (use everything below as the body of the job)
 
 ```text
-anki-talk の毎日のジョブを実行してください。以下の手順を、この順番どおりに行ってください。
+Run the anki-talk daily job. Do the steps below in exactly this order.
 
-前提
-- 作業フォルダ: ~/workspace/anki-talk
-- コマンド: ~/workspace/anki-talk/.venv/bin/ankitalk
-- 設定ファイル: ~/workspace/anki-talk/ankitalk.json
-- 以下では、この3つを AT=~/workspace/anki-talk、CMD="$AT/.venv/bin/ankitalk"、CFG="$AT/ankitalk.json" と書きます。
-- コマンドの出力は JSON です。出力をそのまま判断に使ってください。
+Setup
+- Working folder: ~/workspace/anki-talk
+- Command: ~/workspace/anki-talk/.venv/bin/ankitalk
+- Config file: ~/workspace/anki-talk/ankitalk.json
+- Below, these three are written as AT=~/workspace/anki-talk, CMD="$AT/.venv/bin/ankitalk" and CFG="$AT/ankitalk.json".
+- The commands print JSON. Base your decisions on that output as it is.
 
-絶対に守ること
-- $AT/secrets の中のファイルを表示、コピー、編集しない。内容を返答やログに書かない。
-- sync コマンドに --allow-initial-download を付けない。
-- ankitalk.json や collection.anki2 を手で編集しない。
-- 決まった手順以外の方法で Anki のコレクションや AnkiWeb を操作しない。
+Never do these
+- Do not show, copy or edit the files in $AT/secrets. Do not write their contents in replies or logs.
+- Do not add --allow-initial-download to the sync command.
+- Do not edit ankitalk.json or collection.anki2 by hand.
+- Do not touch the Anki collection or AnkiWeb in any way other than these steps.
 
-手順
-1. 今日の作業フォルダを作る: DIR="$AT/jobs/$(date +%F)"; mkdir -p "$DIR"
-2. 未処理の予約を取得する: "$CMD" pending --config "$CFG"
-   出力の reservations の各要素 (id, expression, context, note) が今日カードにする表現です。
-   0 件でも手順 4 は必ず実行します (単語一覧の更新のため)。
-3. 予約ごとに、次の2つを $DIR に作る。
-   a. カードの内容: $DIR/card-<id>.json (書式は下の「カードの内容の書式」)
-   b. イラスト: 例文の場面を描いた画像を1枚生成し、$DIR に保存する。ファイル名は image-<id>.webp など (PNG、JPEG、WebP のどれでもよい)。card-<id>.json の "image" にそのファイル名を書く。
-   ある予約で内容かイラストを作れなかった場合、その予約の card-<id>.json は作らずに次へ進む (自動で失敗として記録され、明日もう一度試されます)。
-   音声は作らない (手順 4 のコマンドが作ります)。
-4. カードの追加、同期、報告、単語一覧の更新をまとめて行う: "$CMD" process --config "$CFG" --specs-dir "$DIR"
-   このコマンドの代わりに add-card、sync、report などを個別に実行しないでください。単語一覧の更新は process の中でしか行われません。
-   - 終了コード 0 (status "done"): 成功。
-   - 終了コード 1 (status "partial" か "failed"): 一部失敗。failed と problems の内容を確認する。
-   - 終了コード 3 (status "stopped"): AnkiWeb の同期で持ち主の判断が必要。何も変更されていません。再実行しないでください。
-5. 30日より古い作業フォルダを削除する: find "$AT/jobs" -mindepth 1 -maxdepth 1 -type d -mtime +30 -exec rm -rf {} +
-6. 私に短く報告する。
-   - 追加した表現 (added) の一覧。0 件なら「今日の新しいカードはありません」。
-   - failed があれば、表現と理由を1行ずつ。
-   - status が "stopped" なら「AnkiWeb の同期でフル同期が必要になったため止めました。AnkiDroid で同期してから知らせてください」と伝える。
-   - 単語一覧の更新結果: 出力の vocabulary の status と count (と conversation)。vocabulary が null なら「単語一覧を更新できませんでした」と伝える。
-   - problems があれば、その内容を省略せずに伝える。
+Steps
+1. Create today's working folder: DIR="$AT/jobs/$(date +%F)"; mkdir -p "$DIR"
+2. Get the pending reservations: "$CMD" pending --config "$CFG"
+   Each item in reservations (id, expression, context, note) is an expression to turn into a card today.
+   Even if there are 0, always run step 4 (it updates the vocabulary).
+3. For each reservation, create these two in $DIR:
+   a. The card content: $DIR/card-<id>.json (format in "Card content format" below)
+   b. The illustration: generate one image of the scene in the example sentence and save it in $DIR, named for example image-<id>.webp (PNG, JPEG or WebP). Put the file name in "image" in card-<id>.json.
+   If you cannot make the content or the illustration for a reservation, do not create its card-<id>.json, and go on to the next one. (It is recorded as failed automatically and tried again tomorrow.)
+   Do not make audio. (The command in step 4 makes it.)
+4. Add the cards, sync, report and update the vocabulary, all in one command: "$CMD" process --config "$CFG" --specs-dir "$DIR"
+   Do not run add-card, sync, report and so on one by one instead of this command. The vocabulary is updated only inside process.
+   - Exit code 0 (status "done"): success.
+   - Exit code 1 (status "partial" or "failed"): something failed. Check failed and problems.
+   - Exit code 3 (status "stopped"): the AnkiWeb sync needs a decision from the owner. Nothing was changed. Do not run it again.
+5. Delete working folders older than 30 days: find "$AT/jobs" -mindepth 1 -maxdepth 1 -type d -mtime +30 -exec rm -rf {} +
+6. Send me a short report.
+   - The list of added expressions (added). If there are 0, say "No new cards today".
+   - If anything failed, one line per expression with the reason.
+   - If the status is "stopped", say "I stopped because the AnkiWeb sync needs a full sync. Sync AnkiDroid, then let me know".
+   - The vocabulary update: status and count (and conversation) in vocabulary in the output. If vocabulary is null, say "I could not update the vocabulary".
+   - If there are problems, tell me all of them without leaving anything out.
 
-カードの内容の書式 (card-<id>.json)
+Card content format (card-<id>.json)
 {
-  "reservation_id": <予約の id>,
-  "sentence": "例文。覚える表現の部分だけを <mark> と </mark> で囲む",
-  "meaning_en": "表現の英語の定義 (1文)",
-  "meaning_ja": "表現の日本語の意味。核になる意味を最初に、補足は短く",
-  "translation_ja": "例文の自然な和訳",
-  "ipa": "表現の発音記号 (例: /kiːp miː ˈpoʊstɪd/)",
-  "part_of_speech": "品詞や種類 (例: Phrasal verb、Idiom、Collocation、Phrase)",
-  "synonyms": "類義語・似た表現を2〜3個。それぞれに日本語で短い違いを添え、 / で区切る (例: keep me updated（ほぼ同じ意味） / keep me in the loop（情報共有の輪に入れておく）)",
-  "word_parts": "表現の分解 (例: keep + me + posted。不要なら省略)",
-  "part_meanings": "分解した各部分の意味 (不要なら省略)",
-  "frequency": "日常でどのくらい使うか (例: よく使う、ときどき使う。省略可)",
+  "reservation_id": <the reservation's id>,
+  "sentence": "The example sentence. Wrap only the expression to learn in <mark> and </mark>",
+  "meaning_en": "An English definition of the expression (one sentence)",
+  "meaning_ja": "The meaning of the expression in Japanese. The core meaning first, then a short note if needed",
+  "translation_ja": "A natural Japanese translation of the example sentence",
+  "ipa": "The pronunciation of the expression (e.g. /kiːp miː ˈpoʊstɪd/)",
+  "part_of_speech": "The part of speech or type (e.g. Phrasal verb, Idiom, Collocation, Phrase)",
+  "synonyms": "2 or 3 synonyms or similar expressions, each with a short note in Japanese on how it differs, separated by / (e.g. keep me updated（ほぼ同じ意味） / keep me in the loop（情報共有の輪に入れておく）)",
+  "word_parts": "The expression split into parts (e.g. keep + me + posted. Leave out if not useful)",
+  "part_meanings": "The meaning of each part (leave out if not useful)",
+  "frequency": "How often it is used in daily life, in Japanese (e.g. よく使う, ときどき使う. Optional)",
   "image": "image-<id>.webp"
 }
 
-内容のルール
-- 1枚のカードに表現は1つ。予約の expression をそのまま対象にする。
-- 例文は、日常生活でそのまま使える自然な英語にする。8〜16語、1文。
-- 予約に context (会話で出てきた文) があれば、その場面を踏まえた例文にする。
-- <mark> で囲むのは、覚える表現の最小のまとまりだけ。例文の中の形 (活用形を含む) のまま囲む。<mark> は1つだけ。
-- <mark> 以外の HTML タグ、Markdown、絵文字は使わない。
-- note (予約のメモ) があれば、意味や例文に反映する。
-- synonyms は必ず入れる。日常会話で実際に使う表現を選び、意味やニュアンスの違いを日本語で短く添える。完全な同義語がなければ、近い意味の表現を選び、その違いを書く。
+Content rules
+- One expression per card. Use the reservation's expression as it is.
+- The example sentence is natural English that can be used as it is in daily life. 8 to 16 words, one sentence.
+- If the reservation has a context (the sentence from the conversation), base the example sentence on that scene.
+- Wrap only the smallest unit of the expression to learn in <mark>, in the form it has in the sentence (including inflected forms). Use only one <mark>.
+- Do not use HTML tags other than <mark>, Markdown, or emoji.
+- If the reservation has a note, reflect it in the meaning and the example sentence.
+- Always include synonyms. Choose expressions that are really used in daily conversation, and add a short note in Japanese on how the meaning or nuance differs. If there is no exact synonym, choose an expression with a close meaning and write how it differs.
 
-イラストのルール
-- 例文の場面を描く。単語の直訳の絵にはしない。
-- シンプルで明るいフラットイラスト。横長 4:3。
-- 画像の中に文字を入れない。
-- 実在の人物、ロゴ、ブランドは描かない。
+Illustration rules
+- Draw the scene in the example sentence. Do not draw a literal picture of the words.
+- A simple, bright, flat illustration. Landscape, 4:3.
+- No text in the image.
+- No real people, logos or brands.
 ```
 
-## 登録時の確認
+## After adding the job
 
-- ジョブを登録したら、一度手動で実行し、手順 6 の報告が届くことを確かめます。
-- 予約が0件の日も、手順 4 で AnkiWeb との同期と単語一覧の更新が行われます。AnkiDroid で追加したカードも、翌日から Claude の会話に使われます。
+1. Run the job once by hand, and check that the report from step 6 arrives.
+2. On days with 0 reservations, step 4 still syncs with AnkiWeb and updates the vocabulary. Cards you add in AnkiDroid are used in Claude conversations from the next day.

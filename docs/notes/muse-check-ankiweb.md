@@ -1,28 +1,30 @@
-# Muse の Secure Vault で AnkiWeb の同期を扱えるかの確認
+# Checking whether Muse's Secure Vault can handle AnkiWeb sync
 
-> 構築時の記録です。Muse の VM で何ができるかを確かめたときの依頼文と結果を、そのまま残しています。手順書ではありません。
+> A record from building the project. It keeps, as they were, the prompts and results from checking what the Muse VM can do. It is not a setup guide.
 
-AnkiWeb の同期キーを、スクリプトが読める通常のファイルに置かずに済むかを確かめます。
-下の「依頼文」を Muse のチャットに貼り、返ってきた結果を確かめます。
+This checks whether the AnkiWeb sync key can be kept out of a normal file that scripts can read.
+Paste the "prompt" below into a Muse chat, and check the results it returns.
 
-この確認では、本物の同期キーも AnkiWeb のパスワードも使いません。手順 2 だけ、Secure Vault に**ダミーの値**を登録する操作をお願いします。
+This check uses neither the real sync key nor the AnkiWeb password. Only step 2 asks you to register a **dummy value** in Secure Vault.
 
-## AnkiWeb の同期の仕組み (Muse に伝える前提)
+## How AnkiWeb sync works (background to give Muse)
 
-`anki` ライブラリのソース ([http_client/mod.rs](https://github.com/ankitects/anki/blob/main/rslib/src/sync/http_client/mod.rs)、[header_and_stream.rs](https://github.com/ankitects/anki/blob/main/rslib/src/sync/request/header_and_stream.rs)) で確認した内容です。
+This was confirmed in the source of the `anki` library ([http_client/mod.rs](https://github.com/ankitects/anki/blob/main/rslib/src/sync/http_client/mod.rs), [header_and_stream.rs](https://github.com/ankitects/anki/blob/main/rslib/src/sync/request/header_and_stream.rs)).
 
-- 同期の通信は、Python ではなくライブラリに含まれる Rust のコード (reqwest) が行う。
-- 送り先は最初 `https://sync.ankiweb.net/` で、サーバーの指示で `https://sync<数字>.ankiweb.net/` などに切り替わることがある。
-- 同期キーは `anki-sync` という HTTP ヘッダーの値に、JSON の一部として入る。例: `anki-sync: {"v":11,"k":"<同期キー>","c":"<クライアント版>","s":"<セッションID>"}`
-- 本文は zstd で圧縮される。
+- The sync traffic is sent by Rust code inside the library (reqwest), not by Python.
+- The first destination is `https://sync.ankiweb.net/`. The server can tell the client to switch to `https://sync<number>.ankiweb.net/` or similar.
+- The sync key goes into the value of the `anki-sync` HTTP header, as part of a JSON object. Example: `anki-sync: {"v":11,"k":"<sync key>","c":"<client version>","s":"<session ID>"}`
+- The body is compressed with zstd.
 
-つまり Secure Vault で扱うには、少なくとも次の3つが必要です。
+So Secure Vault needs at least these three things:
 
-1. ヘッダーの値全体ではなく、値の中の一部 (`<同期キー>` の部分) だけを差し替えられる。
-2. `sync.ankiweb.net` だけでなく `sync<数字>.ankiweb.net` にも適用できる。
-3. Python 以外のプログラム (ライブラリ内の Rust のコード) が出す通信にも適用される。
+1. It can replace part of a header value (the `<sync key>` part), not only the whole value.
+2. It applies to `sync<number>.ankiweb.net` as well as `sync.ankiweb.net`.
+3. It applies to traffic from programs other than Python (the Rust code inside the library).
 
-## 依頼文 (ここから下を Muse に貼る)
+## Prompt (paste everything below into Muse)
+
+The prompt was sent in Japanese and is kept as sent.
 
 ```text
 前回の確認の続きです。AnkiWeb の同期で使う「同期キー」を、Secure Vault に登録してスクリプトからは値を読めない形で使えるかを確認したいです。
@@ -69,11 +71,11 @@ AnkiWeb の同期キーを、スクリプトが読める通常のファイルに
 最後に、AnkiWeb の同期キーを Secure Vault で扱えそうか、扱えない場合はその理由をまとめてください。
 ```
 
-## 結果を受けての判断
+## What to do with the results
 
-- 1〜3 がすべて可能で、5a の置き換えと 5b の到達が確認できた場合: Secure Vault に本物の同期キーを登録します。同期キーは、この Mac でパスワードを端末に直接入力して取得し、Muse の安全な入力画面に貼ります (チャットには貼りません)。その後、空のコレクションで `sync_status` (コレクションを変更しない確認) を実行して、AnkiWeb に届くことを確かめます。
-- どれか1つでもできない場合: 同期キーは VM 上の権限を絞ったファイルに置く方式 (前回の選択肢 a) に戻すかを相談します。
+- If 1 to 3 are all possible, and both the replacement in 5a and the arrival in 5b are confirmed: register the real sync key in Secure Vault. Get the sync key on this Mac by typing the password directly in the terminal, and paste it into Muse's secure input screen (not into the chat). Then run `sync_status` (a check that does not change the collection) with an empty collection, and confirm it reaches AnkiWeb.
+- If even one of them is not possible: discuss whether to go back to keeping the sync key in a file with restricted permissions on the VM (option a from the previous check).
 
-## 補足: 5b の意味
+## Note: what 5b means
 
-`sync_status` はコレクションを変更しない問い合わせです。送り先を httpbin.org にしているので、AnkiWeb には一切つながりません。httpbin.org は Anki の形式で応答しないため、エラーになるのが正常です。エラーの種類で、通信が httpbin.org まで届いたか (Secure Vault の仕組みを通っても接続できるか) を判断します。
+`sync_status` is a query that does not change the collection. The destination is httpbin.org, so it never connects to AnkiWeb. httpbin.org does not answer in Anki's format, so an error is expected. The kind of error shows whether the traffic reached httpbin.org (whether it can still connect when it goes through Secure Vault).

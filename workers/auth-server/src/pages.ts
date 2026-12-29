@@ -22,7 +22,7 @@ const PAGE_STYLE = `
 
 function page(title: string, body: string): string {
 	return `<!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,24 +42,24 @@ ${body}
 export function consentPage(details: ConsentDescription, handle: string): string {
 	const name = escapeHtml(details.clientName);
 	const origin = details.clientDomain
-		? `このアプリの発行元は <strong>${escapeHtml(details.clientDomain)}</strong> です。`
-		: "このアプリは自己申告で登録されており、名前は検証されていません。";
+		? `This app is published by <strong>${escapeHtml(details.clientDomain)}</strong>.`
+		: "This app registered itself, and its name has not been verified.";
 	const loopbackWarning = details.redirectIsLoopback
-		? `<p class="warning"><strong>アクセス権はこの端末上のアプリに送られます。</strong>自分でいま接続を始めた場合だけ続けてください。</p>`
+		? `<p class="warning"><strong>Access will be sent to an app on this device.</strong> Continue only if you started connecting just now.</p>`
 		: "";
 	return page(
-		"anki-talk へのアクセスを許可",
-		`<h1>${name} に anki-talk の利用を許可しますか?</h1>
-<p>許可すると、このアプリは Anki の単語一覧を読み、覚えたい表現を予約できます。</p>
+		"Allow access to anki-talk",
+		`<h1>Allow ${name} to use anki-talk?</h1>
+<p>If you allow it, this app can read your Anki vocabulary and reserve expressions you want to learn.</p>
 <p>${origin}</p>
-<p>アクセス権の送り先: <strong>${escapeHtml(details.redirectHost)}</strong></p>
+<p>Access will be sent to: <strong>${escapeHtml(details.redirectHost)}</strong></p>
 ${loopbackWarning}
-<p class="note">「許可」を押すと Google のログイン画面に進みます。登録済みの Google アカウントでログインした場合だけ接続されます。</p>
+<p class="note">"Allow" takes you to Google sign-in. The connection is made only if you sign in with the registered Google account.</p>
 <form method="post">
 <input type="hidden" name="handle" value="${escapeHtml(handle)}">
 <div class="actions">
-<button type="submit" name="decision" value="deny">拒否</button>
-<button type="submit" name="decision" value="approve" class="primary">許可</button>
+<button type="submit" name="decision" value="deny">Deny</button>
+<button type="submit" name="decision" value="approve" class="primary">Allow</button>
 </div>
 </form>`,
 	);

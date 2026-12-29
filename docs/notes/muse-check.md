@@ -1,13 +1,15 @@
-# Muse の VM でできることの確認
+# Checking what the Muse VM can do
 
-> 構築時の記録です。Muse の VM で何ができるかを確かめたときの依頼文と結果を、そのまま残しています。手順書ではありません。
+> A record from building the project. It keeps, as they were, the prompts and results from checking what the Muse VM can do. It is not a setup guide.
 
-Anki のカード作成と同期を Muse の VM で動かせるかを、作り込む前に確かめます。
-下の「依頼文」を Muse のチャットに貼り、返ってきた結果を確かめます。結果は `muse-capabilities.md` に記録しています。
+Before building anything, this checks whether Anki card creation and sync can run on the Muse VM.
+Paste the "prompt" below into a Muse chat, and check the results it returns. The results are recorded in `muse-capabilities.md`.
 
-依頼文は確認だけを頼む内容です。Anki のコレクション、AnkiWeb のアカウント、パスワードには触れません。
+The prompt only asks for checks. It does not touch the Anki collection, the AnkiWeb account or any password.
 
-## 依頼文 (ここから下を Muse に貼る)
+## Prompt (paste everything below into Muse)
+
+The prompt was sent in Japanese and is kept as sent.
 
 ```text
 あなたの Linux VM で、これから作る仕組みが動くかを確認したいです。
@@ -59,12 +61,12 @@ Anki のカード作成と同期を Muse の VM で動かせるかを、作り�
 最後に、できなかった項目と、その代わりにできることがあればまとめてください。
 ```
 
-## 結果を受けての判断
+## What to do with the results
 
-- 2 か 3 ができない場合: Muse の VM にバッチを置けません。置き場所を相談します。
-- 8 ができない場合: Muse からの予約は、毎日のジョブが直近の会話から「覚えて」と言われた表現を拾う方式にします (項目 4 の会話履歴が読めることが条件です)。
-- 5 ができない場合: イラストか音声の生成方法を別に検討します。
+- If 2 or 3 is not possible: the batch cannot run on the Muse VM. Discuss where to run it.
+- If 8 is not possible: reservations from Muse are made by having the daily job pick up expressions the user said "覚えて" (remember) about in recent conversations. This requires that the conversation history in item 4 can be read.
+- If 5 is not possible: look for another way to generate the illustration or the audio.
 
-## 補足: User-Agent について
+## Note: about the User-Agent
 
-workers.dev の URL は、Python の標準の User-Agent など一部の既定値を Cloudflare が自動で拒否します (エラー 1010)。そのため、バッチのスクリプトは必ず独自の User-Agent を付けて通信します。項目 2 で User-Agent を指定しているのはこのためです。
+For workers.dev URLs, Cloudflare automatically refuses some default values, such as Python's standard User-Agent (error 1010). So the batch scripts always send a custom User-Agent. This is why item 2 sets the User-Agent.

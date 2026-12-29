@@ -35,14 +35,14 @@ function isConfigured(env: Env): boolean {
 
 function notConfiguredResponse(): Response {
 	return htmlResponse(
-		messagePage("設定が完了していません", "サーバーのログイン設定が未完了のため、接続できません。"),
+		messagePage("Setup is not complete", "Sign-in is not set up on the server yet, so you cannot connect."),
 		503,
 	);
 }
 
 function redirectNotAllowedResponse(base?: Headers): Response {
 	return htmlResponse(
-		messagePage("接続できません", "このアプリの接続先は許可されていません。"),
+		messagePage("Cannot connect", "This app's redirect target is not allowed."),
 		400,
 		base,
 	);
@@ -121,7 +121,7 @@ async function finishSignIn(request: Request, env: Env, oauth: OAuthHelpers): Pr
 		if (!(error instanceof GoogleSignInError)) throw error;
 		console.warn(JSON.stringify({ event: "google_sign_in_failed", reason: error.reason }));
 		return htmlResponse(
-			messagePage("Google ログインに失敗しました", "もう一度、接続の操作を最初からやり直してください。"),
+			messagePage("Google sign-in failed", "Start connecting again from the beginning."),
 			502,
 			resumed.headers,
 		);
@@ -132,8 +132,8 @@ async function finishSignIn(request: Request, env: Env, oauth: OAuthHelpers): Pr
 		console.warn(JSON.stringify({ event: "sign_in_denied", emailVerified: identity.emailVerified }));
 		return htmlResponse(
 			messagePage(
-				"この Google アカウントでは利用できません",
-				"登録済みの Google アカウントを選んで、接続の操作を最初からやり直してください。",
+				"This Google account cannot use anki-talk",
+				"Start connecting again from the beginning and choose the registered Google account.",
 			),
 			403,
 			resumed.headers,
@@ -178,10 +178,10 @@ export async function handleAuthorizationFlow(
 			return redirect(error.redirectTo);
 		}
 		if (error instanceof AuthorizationError) {
-			return htmlResponse(messagePage("接続できません", error.description), 400);
+			return htmlResponse(messagePage("Cannot connect", error.description), 400);
 		}
 		if (error instanceof CimdFetchError) {
-			return htmlResponse(messagePage("接続できません", "このアプリを確認できませんでした。"), 400);
+			return htmlResponse(messagePage("Cannot connect", "This app could not be verified."), 400);
 		}
 		throw error;
 	}

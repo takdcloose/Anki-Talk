@@ -1,86 +1,88 @@
-# 初期設定 1: Cloudflare、Google ログイン、Claude のコネクタ
+# Setup 1: Cloudflare, Google sign-in and the Claude connector
 
-Claude がつなぐ MCP サーバーを公開し、自分の Google アカウントでログインした場合だけ使えるようにする手順です。
-すべて個人のアカウントと無料プランで行います。秘密情報 (クライアントシークレット、メールアドレス) はチャットやファイルに書かず、端末で直接入力します。
+English | [日本語](setup-cloudflare-and-google.ja.md)
 
-画面の名称は変わることがあります。
+This guide makes the MCP server that Claude connects to public, and lets only your own Google account sign in to it.
+Everything uses personal accounts and free plans. Never write secrets (the client secret, your email address) in a chat or a file. Type them straight into the terminal.
 
-## 全体の流れ
+Screen names may change over time.
 
-1. Cloudflare にログインし、`npm run init` を実行する
-2. Google の OAuth クライアントを作る
-3. `npm run deploy` で3つの Worker をデプロイする
-4. 認可サーバーに秘密情報を3つ登録する
-5. Claude にコネクタを追加し、音声モードで `ping` を呼ぶ
+## Overview
 
-以降、リポジトリを置いたフォルダを `anki-talk/` と書きます。
+1. Sign in to Cloudflare and run `npm run init`.
+2. Create a Google OAuth client.
+3. Deploy the three Workers with `npm run deploy`.
+4. Set three secrets on the auth server.
+5. Add the connector to Claude and call `ping` in voice mode.
 
-README の「Deploy」の手順を実行済みなら、手順 1 と手順 3 は終わっています。手順 2 と手順 4 から続けてください。もう一度 `npm run init` を実行すると、`deploy.config.json` がすでにあるため止まります (置き換える場合は `--force` を付けます)。
+In this guide, `anki-talk/` is the folder where you cloned the repository.
 
-## 1. Cloudflare と npm run init
+If you have already followed the "Deploy" steps in the README, steps 1 and 3 are done. Continue with steps 2 and 4. Running `npm run init` again stops because `deploy.config.json` already exists (add `--force` to replace it).
 
-1. <https://dash.cloudflare.com/sign-up> で個人のアカウントを作ります。無料プランのままで構いません。
-2. Cloudflare ダッシュボードの **Workers & Pages** を開き、右側の **Your subdomain** を確認します。未設定の場合はここで決めます。以降、この名前を `<サブドメイン>` と書きます。
-3. ターミナルで次を実行します。`wrangler login` ではブラウザが開くので、Cloudflare にログインして許可します。
+## 1. Cloudflare and npm run init
+
+1. Create a personal account at <https://dash.cloudflare.com/sign-up>. The free plan is enough.
+2. In the Cloudflare dashboard, open **Workers & Pages** and find **Your subdomain** on the right. If it is not set, choose one here. In this guide, this name is written as `<subdomain>`.
+3. Run the following in a terminal. `wrangler login` opens a browser: sign in to Cloudflare and allow access.
 
    ```sh
    cd anki-talk
    npm install
    npx wrangler login
-   npm run init -- --subdomain <サブドメイン>
+   npm run init -- --subdomain <subdomain>
    ```
 
-   `npm run init` は D1 データベース `anki-talk` を作り (すでにあればそれを使い)、`deploy.config.json` を書きます。このファイルは git に入りません。
+   `npm run init` creates the D1 database `anki-talk` (or uses it if it already exists) and writes `deploy.config.json`. Git ignores this file.
 
-公開 URL は次の3つになります。
+The three public URLs are:
 
 | Worker | URL |
 |---|---|
-| 認可サーバー | `https://anki-talk-auth-server.<サブドメイン>.workers.dev` |
-| MCP サーバー | `https://anki-talk-mcp-server.<サブドメイン>.workers.dev/mcp` |
-| batch API | `https://anki-talk-batch-api.<サブドメイン>.workers.dev` |
+| Auth server | `https://anki-talk-auth-server.<subdomain>.workers.dev` |
+| MCP server | `https://anki-talk-mcp-server.<subdomain>.workers.dev/mcp` |
+| Batch API | `https://anki-talk-batch-api.<subdomain>.workers.dev` |
 
-## 2. Google の OAuth クライアント
+## 2. Google OAuth client
 
-個人の Google アカウントで <https://console.cloud.google.com/> を開いて作業します。
+Open <https://console.cloud.google.com/> with your personal Google account.
 
-1. 新しいプロジェクトを作ります (名前は `anki-talk` など)。
-2. **Google Auth Platform** (旧「OAuth 同意画面」) を開き、アプリを設定します。
-   - アプリ名: `anki-talk`
-   - 対象 (Audience): **External (外部)**。個人のアカウントでは External しか選べません。
-   - 公開ステータスは **Testing (テスト)** のままにします。
-   - **Test users (テストユーザー)** に、ログインに使う自分の Google アカウントを追加します。テスト中は、ここに登録したアカウントしかログインできません。
-3. **Clients (クライアント)** → **Create client** で OAuth クライアントを作ります。
+1. Create a new project (for example, `anki-talk`).
+2. Open **Google Auth Platform** (formerly "OAuth consent screen") and set up the app:
+   - App name: `anki-talk`
+   - Audience: **External**. Personal accounts can only choose External.
+   - Leave the publishing status as **Testing**.
+   - Under **Test users**, add the Google account you will sign in with. While the app is in testing, only accounts listed here can sign in.
+3. Go to **Clients** → **Create client** and create an OAuth client:
 
-   | 項目 | 入力する値 |
+   | Field | Value |
    |---|---|
    | Application type | **Web application** |
-   | Name | `anki-talk` (任意) |
-   | Authorized JavaScript origins | 空欄のまま |
-   | Authorized redirect URIs | `https://anki-talk-auth-server.<サブドメイン>.workers.dev/callback` |
+   | Name | `anki-talk` (any name) |
+   | Authorized JavaScript origins | Leave empty |
+   | Authorized redirect URIs | `https://anki-talk-auth-server.<subdomain>.workers.dev/callback` |
 
-4. 表示される **クライアント ID** と **クライアント シークレット** を控えます。チャットには貼らないでください。
+4. Note the **Client ID** and **Client secret** that are shown. Do not paste them into a chat.
 
-要求するスコープは `openid` と `email` だけで、Google の審査は要りません。Google のデータ (メール、ドライブなど) にはアクセスしません。
+The only scopes requested are `openid` and `email`, so Google's app review is not needed. anki-talk does not access any of your Google data (Gmail, Drive and so on).
 
-## 3. デプロイ
+## 3. Deploy
 
 ```sh
 npm run deploy
 ```
 
-次の順に実行し、1つでも失敗すると止まります。
+It runs these steps in order and stops if any of them fails:
 
-1. 各 Worker のフォルダに `wrangler.deploy.jsonc` を作る (`wrangler.jsonc` の仮の値を `deploy.config.json` の値で置き換えたもの。git に入りません)
-2. D1 の表を作る (マイグレーション)
-3. auth-server、mcp-server、batch-api の順にデプロイする
-4. 認証なしの要求が拒否されることを確かめる
+1. Writes `wrangler.deploy.jsonc` in each Worker's folder (`wrangler.jsonc` with its placeholders replaced by the values in `deploy.config.json`; git ignores it).
+2. Creates the D1 tables (migrations).
+3. Deploys auth-server, mcp-server and batch-api, in that order.
+4. Checks that requests without credentials are refused.
 
-最後に `OK` が3行出れば完了です。この時点では秘密情報が未登録なので、誰もログインできません (ログイン画面は 503 を返します)。batch API は、Access を設定するまですべての要求に 503 を返します。
+It is done when three `OK` lines are printed. At this point the secrets are not set, so nobody can sign in (the sign-in page answers 503). The batch API answers 503 to every request until Access is set up.
 
-## 4. 秘密情報の登録
+## 4. Set the secrets
 
-認可サーバーに3つ登録します。それぞれ値の入力を求められるので、端末に直接入力します。
+Set three secrets on the auth server. Each command asks for the value: type it straight into the terminal.
 
 ```sh
 cd anki-talk/workers/auth-server
@@ -89,34 +91,34 @@ npx wrangler secret put GOOGLE_CLIENT_SECRET
 npx wrangler secret put ALLOWED_EMAIL
 ```
 
-| 名前 | 値 |
+| Name | Value |
 |---|---|
-| `GOOGLE_CLIENT_ID` | 手順 2 のクライアント ID |
-| `GOOGLE_CLIENT_SECRET` | 手順 2 のクライアント シークレット |
-| `ALLOWED_EMAIL` | 利用を許可する Google アカウントのメールアドレス (1件) |
+| `GOOGLE_CLIENT_ID` | The client ID from step 2 |
+| `GOOGLE_CLIENT_SECRET` | The client secret from step 2 |
+| `ALLOWED_EMAIL` | The email address of the one Google account allowed to use anki-talk |
 
-登録するとすぐに反映されます。再デプロイは不要です。
+The secrets take effect right away. You do not need to deploy again.
 
-## 5. Claude にコネクタを追加
+## 5. Add the connector to Claude
 
-Claude の無料プランでも、カスタムコネクタを1つ追加できます ([Claude のドキュメント](https://claude.com/docs/connectors/custom/add-unlisted))。
+Even the free Claude plan can add one custom connector ([Claude documentation](https://claude.com/docs/connectors/custom/add-unlisted)).
 
-1. ブラウザで <https://claude.ai/customize/connectors> を開きます。
-2. **Add** → **Add custom connector** を選びます。
-3. URL に `https://anki-talk-mcp-server.<サブドメイン>.workers.dev/mcp` を入力します。名前は `anki-talk` にします。
-4. ログイン方法は自動で検出された設定 (OAuth) のままにして **Add** を押します。
-5. **Connect** を押します。anki-talk の許可画面が開くので、アプリ名が Claude で、アクセス権の送り先が `claude.ai` であることを確かめて **許可** を押します。
-6. Google のログイン画面で、`ALLOWED_EMAIL` に登録したアカウントを選びます。
-7. Android の Claude アプリで新しい会話を開き、**+** からコネクタ `anki-talk` をオンにします。音声モードで「ping を呼んで」と話し、「pong」と返ってくれば完了です。
+1. Open <https://claude.ai/customize/connectors> in a browser.
+2. Choose **Add** → **Add custom connector**.
+3. Enter `https://anki-talk-mcp-server.<subdomain>.workers.dev/mcp` as the URL, and `anki-talk` as the name.
+4. Leave the sign-in method as detected (OAuth) and press **Add**.
+5. Press **Connect**. The anki-talk consent page opens. Check that the app name is Claude and that access is sent to `claude.ai`, then press **Allow**.
+6. On the Google sign-in page, choose the account you set as `ALLOWED_EMAIL`.
+7. In the Claude app on Android, start a new conversation and turn on the `anki-talk` connector from **+**. In voice mode, say "call ping". If Claude answers "pong", you are done.
 
-## うまくいかないとき
+## Troubleshooting
 
-| 症状 | 原因と対処 |
+| Symptom | Cause and fix |
 |---|---|
-| `npm run deploy` が「No deploy.config.json」で止まる | 手順 1 の `npm run init` を実行します。 |
-| 許可画面の代わりに「設定が完了していません」と出る | 手順 4 の秘密情報が未登録です。 |
-| Google の画面で `redirect_uri_mismatch` と出る | 手順 2 のリダイレクト URI が違います。末尾は `/callback` で、サブドメインも一致させます。 |
-| Google の画面で「アクセスをブロック」と出る | 手順 2 のテストユーザーに自分のアカウントを追加します。 |
-| 「この Google アカウントでは利用できません」と出る | `ALLOWED_EMAIL` と違うアカウントでログインしています。コネクタの接続をやり直します。 |
-| 「Google ログインに失敗しました」と出る | クライアント ID かシークレットが違う可能性があります。`cd workers/auth-server && npx wrangler tail` で `google_sign_in_failed` の `reason` を確認します。 |
-| Claude に「接続先は許可されていません」と出る | Claude のコールバック先が `claude.ai` / `claude.com` 以外に変わった可能性があります。`workers/auth-server/wrangler.jsonc` の `ALLOWED_REDIRECT_HOSTS` を確認します。 |
+| `npm run deploy` stops with "No deploy.config.json" | Run `npm run init` from step 1. |
+| "Setup is not complete" appears instead of the consent page | The secrets from step 4 are not set. |
+| Google shows `redirect_uri_mismatch` | The redirect URI from step 2 is wrong. It must end with `/callback`, and the subdomain must match. |
+| Google shows "Access blocked" | Add your account to the test users in step 2. |
+| "This Google account cannot use anki-talk" appears | You signed in with an account other than `ALLOWED_EMAIL`. Connect the connector again. |
+| "Google sign-in failed" appears | The client ID or secret may be wrong. Run `cd workers/auth-server && npx wrangler tail` and check the `reason` of `google_sign_in_failed`. |
+| Claude shows "This app's redirect target is not allowed" | Claude's callback may have moved to a host other than `claude.ai` / `claude.com`. Check `ALLOWED_REDIRECT_HOSTS` in `workers/auth-server/wrangler.jsonc`. |
